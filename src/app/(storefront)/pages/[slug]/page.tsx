@@ -49,12 +49,12 @@ const FAQ_GROUPS: FaqCategory[] = [
       {
         question: "4. Tôi không đăng ký tài khoản có đặt mua hàng được không?",
         answer:
-          "Hoàn toàn được! LUXE Fashion hỗ trợ đặt hàng nhanh cho cả khách vãng lai (Guest Checkout). Quý khách chỉ cần điền đầy đủ họ tên, số điện thoại, email và địa chỉ nhận hàng tại bước Thanh toán, sau đó có thể tra cứu tiến độ đơn bất kỳ lúc nào tại mục \"Tra cứu đơn\" bằng Mã đơn hàng.",
+          "Hoàn toàn được! LUXE Fashion hỗ trợ đặt hàng nhanh ngay cả khi Quý khách chưa có tài khoản. Quý khách chỉ cần điền đầy đủ họ tên, số điện thoại, email và địa chỉ nhận hàng tại bước Thanh toán, sau đó có thể tra cứu tiến độ đơn bất kỳ lúc nào tại mục \"Tra cứu đơn\" bằng Mã đơn hàng.",
       },
       {
         question: "5. Làm thế nào để áp dụng mã giảm giá (Voucher) khi thanh toán?",
         answer:
-          "Tại trang Thanh toán (Checkout), Quý khách nhập mã ưu đãi (ví dụ: WELCOME50, LUXE10, VIP200) vào ô \"Mã giảm giá\" và nhấn \"Áp dụng\". Hệ thống sẽ tự động kiểm tra điều kiện giá trị đơn tối thiểu và trừ trực tiếp số tiền ưu đãi vào tổng thanh toán.",
+          "Tại trang Thanh toán, Quý khách nhập mã ưu đãi (ví dụ: WELCOME50, LUXE10, VIP200) vào ô \"Mã giảm giá\" và nhấn \"Áp dụng\". Hệ thống sẽ tự động kiểm tra điều kiện giá trị đơn tối thiểu và trừ trực tiếp số tiền ưu đãi vào tổng thanh toán.",
       },
       {
         question: "6. Làm cách nào để tôi hủy đơn hàng hoặc đổi địa chỉ nhận hàng?",
@@ -252,7 +252,7 @@ const PAGES: StaticPageItem[] = [
 
       <h3>2. An toàn lưu trữ &amp; Bảo mật mật khẩu</h3>
       <ul>
-        <li>Mật khẩu tài khoản của khách hàng được băm mật mã một chiều (<strong>BCrypt</strong>), đảm bảo kể cả quản trị viên hệ thống cũng không thể đọc được mật khẩu gốc của người dùng.</li>
+        <li>Mật khẩu tài khoản của khách hàng được mã hóa bảo mật an toàn, đảm bảo ngay cả nhân viên vận hành hệ thống cũng không thể xem hoặc truy xuất mật khẩu gốc của người dùng.</li>
         <li>Thông tin thanh toán trực tuyến được xử lý trực tiếp trên cổng thanh toán đạt chuẩn bảo mật ngân hàng của <strong>VNPay</strong>; LUXE Fashion hoàn toàn không lưu trữ số thẻ hay mã CVV/OTP của khách hàng.</li>
       </ul>
 
