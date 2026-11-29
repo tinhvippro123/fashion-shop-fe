@@ -18,20 +18,23 @@ export default function Home() {
   const [loadingSale, setLoadingSale] = useState(true);
 
   useEffect(() => {
-    // 1. New Arrival - Nữ (Giới hạn 10 sản phẩm mới nhất)
+    const prioritizeNewArrival = (items: Product[]) =>
+      [...items]
+        .sort((a, b) => Number(Boolean(b.isNew)) - Number(Boolean(a.isNew)))
+        .slice(0, 10);
+
+    // 1. New Arrival - Nữ (Ưu tiên SP gắn nhãn NEW + mới nhất theo thời gian, tối đa 10 SP)
     apiFetch<Product[]>("/catalog/products?categorySlug=nu")
       .then((res) => {
-        const list = res || [];
-        setWomenProducts(list.slice(0, 10));
+        setWomenProducts(prioritizeNewArrival(res || []));
       })
       .catch(() => {})
       .finally(() => setLoadingWomen(false));
 
-    // 2. New Arrival - Nam (Giới hạn 10 sản phẩm mới nhất)
+    // 2. New Arrival - Nam (Ưu tiên SP gắn nhãn NEW + mới nhất theo thời gian, tối đa 10 SP)
     apiFetch<Product[]>("/catalog/products?categorySlug=nam")
       .then((res) => {
-        const list = res || [];
-        setMenProducts(list.slice(0, 10));
+        setMenProducts(prioritizeNewArrival(res || []));
       })
       .catch(() => {})
       .finally(() => setLoadingMen(false));
@@ -117,7 +120,7 @@ export default function Home() {
 
       {/* 4. BEST SELLER & HOT DEALS SECTION */}
       {(loadingSale || saleProducts.length > 0) && (
-        <section className="w-full min-[1200px]:px-[85px] px-[15px] mx-auto my-[60px]">
+        <section className="w-full min-[1200px]:px-[85px] px-[15px] mx-auto mt-[60px] mb-[28px]">
           <div className="text-center mb-[25px]">
             <div className="title-section font-[family-name:var(--font-montserrat)] text-[22px] md:text-[30px] font-semibold uppercase tracking-[2px] leading-[32px] text-[#221f20] text-center mb-[20px]">
               BEST SELLER & HOT DEALS

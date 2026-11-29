@@ -117,7 +117,11 @@ export function ImageReorderGrid({
           <GripVertical className="h-3 w-3 text-muted-foreground/70" />
           Kéo thả để sắp xếp thứ tự, hoặc rê chuột vào ảnh để chọn ảnh chính / ảnh hover.
         </span>
-        <span className="font-medium text-foreground/80">{images.length} ảnh</span>
+        {!colorName && (
+          <span className="font-medium text-foreground/80">
+            {images.length} ảnh
+          </span>
+        )}
       </div>
 
       <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">

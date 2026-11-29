@@ -373,13 +373,58 @@ export default function Header() {
                   </Link>
                 </li>
 
-                <li className="py-[24px] mr-[14px] leading-[24px]">
+                <li className="group relative py-[24px] mr-[14px] leading-[24px]">
                   <Link
                     href="/pages/ve-chung-toi"
-                    className="inline font-[family-name:var(--font-montserrat)] text-[12px] min-[1440px]:text-[13px] font-semibold leading-[24px] text-[#221f20] hover:text-[#000] text-left uppercase transition-colors whitespace-nowrap"
+                    className="inline font-[family-name:var(--font-montserrat)] text-[12px] min-[1440px]:text-[13px] font-semibold leading-[24px] text-[#221f20] group-hover:text-[#000] text-left uppercase transition-colors whitespace-nowrap"
                   >
                     VỀ CHÚNG TÔI
                   </Link>
+
+                  <div className="absolute left-0 top-full w-[240px] bg-white border border-[#e7e8e9] rounded-tl-[24px] rounded-br-[24px] shadow-[0_12px_24px_rgba(0,0,0,0.06)] py-[22px] px-[26px] opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-[1000] hidden xl:block before:content-[''] before:absolute before:-top-[16px] before:left-0 before:w-full before:h-[16px] before:bg-transparent">
+                    <ul className="list-none p-0 m-0 space-y-[14px]">
+                      <li>
+                        <Link
+                          href="/pages/ve-chung-toi"
+                          className="block font-[family-name:var(--font-montserrat)] text-[14px] font-semibold text-[#6c6d70] hover:text-[#221f20] transition-colors"
+                        >
+                          Về LUXE Fashion
+                        </Link>
+                      </li>
+                      <li>
+                        <Link
+                          href="/pages/huong-dan-mua-hang"
+                          className="block font-[family-name:var(--font-montserrat)] text-[14px] font-semibold text-[#6c6d70] hover:text-[#221f20] transition-colors"
+                        >
+                          Hướng dẫn mua hàng
+                        </Link>
+                      </li>
+                      <li>
+                        <Link
+                          href="/pages/chinh-sach-bao-hanh"
+                          className="block font-[family-name:var(--font-montserrat)] text-[14px] font-semibold text-[#6c6d70] hover:text-[#221f20] transition-colors"
+                        >
+                          Bảo hành trọn đời
+                        </Link>
+                      </li>
+                      <li>
+                        <Link
+                          href="/pages/chinh-sach-doi-tra"
+                          className="block font-[family-name:var(--font-montserrat)] text-[14px] font-semibold text-[#6c6d70] hover:text-[#221f20] transition-colors"
+                        >
+                          Chính sách đổi trả
+                        </Link>
+                      </li>
+                      <li>
+                        <Link
+                          href="/pages/cau-hoi-thuong-gap"
+                          className="block font-[family-name:var(--font-montserrat)] text-[14px] font-semibold text-[#6c6d70] hover:text-[#221f20] transition-colors"
+                        >
+                          Q&amp;A
+                        </Link>
+                      </li>
+                    </ul>
+                  </div>
                 </li>
 
                 <li className="py-[24px] leading-[24px]">
@@ -766,15 +811,62 @@ export default function Header() {
                 </Link>
               </div>
             </li>
-            <li>
-              <div className="flex justify-between items-center mb-4">
-                <Link
-                  href="/pages/ve-chung-toi"
-                  onClick={toggleMobileMenu}
-                  className="text-[#333] font-bold block w-full text-[14px] no-underline uppercase"
-                >
+            <li className="mb-0">
+              <div
+                className="flex justify-between items-center mb-4 cursor-pointer"
+                onClick={() => toggleSubMenu("about")}
+              >
+                <span className="text-[#333] font-bold block w-full text-[14px] uppercase">
                   VỀ CHÚNG TÔI
-                </Link>
+                </span>
+                <span className="text-[#6c757d] text-[22px] font-light leading-none">
+                  {expandedMenus["about"] ? "–" : "+"}
+                </span>
+              </div>
+              <div
+                className={`overflow-hidden transition-all duration-300 ${
+                  expandedMenus["about"]
+                    ? "max-h-[400px] opacity-100"
+                    : "max-h-0 opacity-0"
+                }`}
+              >
+                <div className="pl-3 pb-4 space-y-2.5">
+                  <Link
+                    href="/pages/ve-chung-toi"
+                    onClick={toggleMobileMenu}
+                    className="block text-[#6c757d] text-[13px] hover:text-[#000] transition-colors"
+                  >
+                    Về LUXE Fashion
+                  </Link>
+                  <Link
+                    href="/pages/huong-dan-mua-hang"
+                    onClick={toggleMobileMenu}
+                    className="block text-[#6c757d] text-[13px] hover:text-[#000] transition-colors"
+                  >
+                    Hướng dẫn mua hàng
+                  </Link>
+                  <Link
+                    href="/pages/chinh-sach-bao-hanh"
+                    onClick={toggleMobileMenu}
+                    className="block text-[#6c757d] text-[13px] hover:text-[#000] transition-colors"
+                  >
+                    Bảo hành trọn đời
+                  </Link>
+                  <Link
+                    href="/pages/chinh-sach-doi-tra"
+                    onClick={toggleMobileMenu}
+                    className="block text-[#6c757d] text-[13px] hover:text-[#000] transition-colors"
+                  >
+                    Chính sách đổi trả
+                  </Link>
+                  <Link
+                    href="/pages/cau-hoi-thuong-gap"
+                    onClick={toggleMobileMenu}
+                    className="block text-[#6c757d] text-[13px] hover:text-[#000] transition-colors"
+                  >
+                    Q&amp;A
+                  </Link>
+                </div>
               </div>
             </li>
             <li>

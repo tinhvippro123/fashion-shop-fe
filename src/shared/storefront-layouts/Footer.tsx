@@ -15,7 +15,7 @@ export default function Footer() {
   };
 
   return (
-    <footer className="bg-white pt-[60px] pb-[10px] border-t border-[#e1e1e1] text-[14px] text-[#333] leading-[1.2] mt-[40px]">
+    <footer className="bg-white pt-[48px] pb-[10px] border-t border-[#e1e1e1] text-[14px] text-[#333] leading-[1.2] mt-[20px]">
       <div className="w-full min-[1200px]:px-[85px] px-[15px] mx-auto">
         <div className="flex flex-wrap min-[1200px]:flex-nowrap justify-between items-start pb-[30px]">
           {/* Col 1 */}
@@ -116,15 +116,23 @@ export default function Footer() {
                     href="/pages/ve-chung-toi"
                     className="text-[#555] font-normal block py-[2px] transition-all duration-200 hover:text-[#000] hover:pl-[5px]"
                   >
-                    Về LUXE fashion
+                    Về LUXE Fashion
                   </Link>
                 </li>
                 <li className="mb-[16px]">
                   <Link
-                    href="/pages/he-thong-cua-hang"
+                    href="/pages/chinh-sach-bao-hanh"
                     className="text-[#555] font-normal block py-[2px] transition-all duration-200 hover:text-[#000] hover:pl-[5px]"
                   >
-                    Hệ thống cửa hàng
+                    Bảo hành trọn đời
+                  </Link>
+                </li>
+                <li className="mb-[16px]">
+                  <Link
+                    href="/pages/cau-hoi-thuong-gap"
+                    className="text-[#555] font-normal block py-[2px] transition-all duration-200 hover:text-[#000] hover:pl-[5px]"
+                  >
+                    Q&amp;A
                   </Link>
                 </li>
               </ul>
@@ -166,6 +174,22 @@ export default function Footer() {
                 </li>
                 <li className="mb-[16px]">
                   <Link
+                    href="/pages/huong-dan-mua-hang"
+                    className="text-[#555] font-normal block py-[2px] transition-all duration-200 hover:text-[#000] hover:pl-[5px]"
+                  >
+                    Hướng dẫn mua hàng
+                  </Link>
+                </li>
+                <li className="mb-[16px]">
+                  <Link
+                    href="/pages/chinh-sach-thanh-toan"
+                    className="text-[#555] font-normal block py-[2px] transition-all duration-200 hover:text-[#000] hover:pl-[5px]"
+                  >
+                    Chính sách thanh toán
+                  </Link>
+                </li>
+                <li className="mb-[16px]">
+                  <Link
                     href="/pages/chinh-sach-doi-tra"
                     className="text-[#555] font-normal block py-[2px] transition-all duration-200 hover:text-[#000] hover:pl-[5px]"
                   >
@@ -174,18 +198,18 @@ export default function Footer() {
                 </li>
                 <li className="mb-[16px]">
                   <Link
-                    href="/order/tracking"
-                    className="text-[#555] font-normal block py-[2px] transition-all duration-200 hover:text-[#000] hover:pl-[5px]"
-                  >
-                    Tra cứu đơn hàng
-                  </Link>
-                </li>
-                <li className="mb-[16px]">
-                  <Link
                     href="/pages/chinh-sach-bao-mat"
                     className="text-[#555] font-normal block py-[2px] transition-all duration-200 hover:text-[#000] hover:pl-[5px]"
                   >
                     Chính sách bảo mật
+                  </Link>
+                </li>
+                <li className="mb-[16px]">
+                  <Link
+                    href="/order/tracking"
+                    className="text-[#555] font-normal block py-[2px] transition-all duration-200 hover:text-[#000] hover:pl-[5px]"
+                  >
+                    Tra cứu đơn hàng
                   </Link>
                 </li>
               </ul>
@@ -235,7 +259,7 @@ export default function Footer() {
                 </li>
                 <li className="mb-[16px]">
                   <Link
-                    href="/pages/he-thong-cua-hang"
+                    href="/contact"
                     className="text-[#555] font-normal block py-[2px] transition-all duration-200 hover:text-[#000] hover:pl-[5px]"
                   >
                     68 Nguyễn Huệ, Q.1, TP.HCM
@@ -255,12 +279,8 @@ export default function Footer() {
         </div>
       </div>
 
-      <div className="text-center pt-[30px] mt-[30px] border-t border-[#d1d2d4] pb-[20px] px-[15px]">
-        <p className="text-[13px] mb-[5px] italic text-[#6c757d]">
-          Đồ án môn học Phát triển phần mềm hướng đối tượng – Website Quản lý Bán
-          quần áo LUXE Fashion.
-        </p>
-        <span className="text-[16px] text-[#888]">
+      <div className="text-center pt-[24px] mt-[24px] border-t border-[#d1d2d4] pb-[20px] px-[15px]">
+        <span className="text-[15px] text-[#888]">
           ©LUXE fashion All rights reserved
         </span>
       </div>

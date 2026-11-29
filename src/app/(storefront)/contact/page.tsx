@@ -124,11 +124,11 @@ export default function ContactPage() {
 
         {/* 2-Column Content */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-[32px] lg:gap-[48px] items-start">
-          {/* Left Column: Store Information & Map */}
+          {/* Left Column: Customer Care & Office Information */}
           <div className="lg:col-span-5 space-y-[24px]">
-            <div className="border border-[#e5e5e5] rounded-[8px] p-[24px] sm:p-[28px] bg-white space-y-[20px]">
+            <div className="border border-[#e7e8e9] rounded-tl-[28px] rounded-br-[28px] p-[24px] sm:p-[30px] bg-white space-y-[20px]">
               <h2 className="text-[16px] font-semibold uppercase tracking-[0.8px] text-[#221F20] pb-[12px] border-b border-[#f0f0f0]">
-                Thông tin showroom & CSKH
+                Thông tin CSKH &amp; Văn phòng
               </h2>
 
               <div className="space-y-[18px] text-[14px]">
@@ -139,7 +139,7 @@ export default function ContactPage() {
                   />
                   <div>
                     <div className="font-semibold text-[#221F20] mb-[2px]">
-                      Showroom chính
+                      Văn phòng đại diện
                     </div>
                     <p className="text-[#6c6d70] leading-[21px]">
                       68 Nguyễn Huệ, Phường Bến Nghé, Quận 1, TP. Hồ Chí Minh
@@ -190,13 +190,34 @@ export default function ContactPage() {
                   />
                   <div>
                     <div className="font-semibold text-[#221F20] mb-[2px]">
-                      Giờ mở cửa
+                      Giờ làm việc CSKH
                     </div>
                     <p className="text-[#6c6d70]">
                       08:30 – 22:00 (Thứ 2 – Chủ nhật, kể cả ngày lễ)
                     </p>
                   </div>
                 </div>
+              </div>
+
+              <div className="pt-[12px] border-t border-[#f0f0f0] flex flex-wrap gap-x-[16px] gap-y-[8px] text-[13px]">
+                <Link
+                  href="/pages/huong-dan-mua-hang"
+                  className="text-[#6c6d70] hover:text-[#221F20] font-medium transition-colors"
+                >
+                  Hướng dẫn mua hàng →
+                </Link>
+                <Link
+                  href="/pages/chinh-sach-doi-tra"
+                  className="text-[#6c6d70] hover:text-[#221F20] font-medium transition-colors"
+                >
+                  Chính sách đổi trả →
+                </Link>
+                <Link
+                  href="/pages/cau-hoi-thuong-gap"
+                  className="text-[#6c6d70] hover:text-[#221F20] font-medium transition-colors"
+                >
+                  Q&amp;A thường gặp →
+                </Link>
               </div>
             </div>
 
@@ -214,7 +235,7 @@ export default function ContactPage() {
 
           {/* Right Column: Contact Form */}
           <div className="lg:col-span-7">
-            <div className="border border-[#e5e5e5] rounded-[8px] p-[24px] sm:p-[36px] bg-white">
+            <div className="border border-[#e7e8e9] rounded-tl-[28px] rounded-br-[28px] p-[24px] sm:p-[36px] bg-white">
               <h2 className="text-[18px] font-semibold text-[#221F20] mb-[6px]">
                 Gửi tin nhắn cho chúng tôi
               </h2>

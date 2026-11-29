@@ -19,7 +19,7 @@ interface ProductTabsProps {
 }
 
 const EDITORIAL_CONTENT_CLASSES =
-  "w-full max-w-full overflow-x-hidden break-words [overflow-wrap:anywhere] text-[#333] text-[14px] leading-[1.8] font-normal [&_p]:mb-2.5 [&_p:last-child]:mb-0 [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:mb-3 [&_ol]:list-decimal [&_ol]:pl-5 [&_ol]:mb-3 [&_li]:mb-1.5 [&_strong]:font-semibold [&_strong]:text-[#111] [&_*]:!max-w-full [&_*]:!whitespace-normal";
+  "w-full max-w-full overflow-x-hidden [overflow-wrap:anywhere] text-[#333] text-[14px] leading-[1.8] font-normal [&_p]:mb-2.5 [&_p:last-child]:mb-0 [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:mb-3 [&_ol]:list-decimal [&_ol]:pl-5 [&_ol]:mb-3 [&_li]:mb-1.5 [&_strong]:font-semibold [&_strong]:text-[#111] [&_*]:!max-w-full [&_*]:!whitespace-normal";
 
 function sanitizeEditorialHtml(raw: string): string {
   return raw
@@ -75,6 +75,7 @@ export default function ProductTabs({
     "intro" | "detail" | "preserve" | "reviews"
   >("intro");
   const [isDescExpanded, setIsDescExpanded] = useState(false);
+  const [isPreserveExpanded, setIsPreserveExpanded] = useState(false);
   const { isAuthenticated } = useAuthStore();
 
   const [rating, setRating] = useState(5);
@@ -261,7 +262,9 @@ export default function ProductTabs({
           const productLine = isWomen ? "Ladies" : isMen ? "Men" : "LUXE Fashion";
           const rawGroupName =
             product.category?.parent?.name || product.category?.name || "Thời trang";
-          const groupName = rawGroupName.replace(/\s+(Nữ|Nam)$/i, "").trim();
+          const groupName = catSlug.startsWith("ao-khoac")
+            ? "Áo khoác"
+            : rawGroupName.replace(/\s+(Nữ|Nam)$/i, "").trim();
 
           const activeColors = product.productColors
             .filter((c) => c.isActive !== false)
@@ -331,32 +334,59 @@ export default function ProductTabs({
 
         {activeTab === "preserve" && (
           <div className="w-full max-w-full overflow-x-hidden animate-fadeIn">
-            {product.careInstructions ? (
-              product.careInstructions.includes("<") ? (
-                <div
-                  className={EDITORIAL_CONTENT_CLASSES}
-                  dangerouslySetInnerHTML={{
-                    __html: sanitizeEditorialHtml(product.careInstructions),
-                  }}
-                />
+            <div
+              className={`relative overflow-hidden transition-all duration-300 ease-in-out ${
+                isPreserveExpanded ? "max-h-none" : "max-h-[180px]"
+              }`}
+            >
+              {product.careInstructions ? (
+                product.careInstructions.includes("<") ? (
+                  <div
+                    className={EDITORIAL_CONTENT_CLASSES}
+                    dangerouslySetInnerHTML={{
+                      __html: sanitizeEditorialHtml(product.careInstructions),
+                    }}
+                  />
+                ) : (
+                  <div className="whitespace-pre-line [overflow-wrap:anywhere] text-[#333] text-[14px] leading-[1.8]">
+                    {product.careInstructions.replace(/\u00A0/g, " ")}
+                  </div>
+                )
               ) : (
-                <div className="whitespace-pre-line break-words [overflow-wrap:anywhere] text-[#333] text-[14px] leading-[1.8]">
-                  {product.careInstructions.replace(/\u00A0/g, " ")}
+                <div className={EDITORIAL_CONTENT_CLASSES}>
+                  <p>Chi tiết bảo quản sản phẩm :</p>
+                  <p>
+                    <strong>
+                      * Các sản phẩm thuộc dòng cao cấp (Senora) và áo khoác (dạ, tweed,
+                      lông, phao) chỉ giặt khô, tuyệt đối không giặt ướt.
+                    </strong>
+                  </p>
+                  <p>
+                    * Vải dệt kim: sau khi giặt sản phẩm phải được phơi ngang tránh bai
+                    giãn.
+                  </p>
+                  <p>* Vải voan, lụa, chiffon nên giặt bằng tay.</p>
                 </div>
-              )
-            ) : (
-              <div className="text-[#555] text-[14px] leading-[1.8] space-y-2">
-                <p>
-                  - Khuyến khích giặt tay với nước lạnh hoặc giặt máy ở chế độ nhẹ để
-                  giữ phom dáng chuẩn.
-                </p>
-                <p>
-                  - Không sử dụng chất tẩy rửa mạnh; phơi ở nơi thoáng mát, tránh ánh
-                  nắng trực tiếp.
-                </p>
-                <p>- Ủi ở nhiệt độ thấp dưới 110 độ C.</p>
-              </div>
-            )}
+              )}
+              {!isPreserveExpanded && (
+                <div className="pointer-events-none absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-white to-transparent" />
+              )}
+            </div>
+
+            <div className="text-center mt-[16px] relative">
+              <div className="absolute top-1/2 left-0 right-0 h-[1px] bg-[#eee] -z-10"></div>
+              <button
+                type="button"
+                onClick={() => setIsPreserveExpanded(!isPreserveExpanded)}
+                className="bg-white border border-[#eee] rounded-full w-[30px] h-[30px] flex items-center justify-center mx-auto hover:bg-gray-50 transition-colors cursor-pointer"
+              >
+                <i
+                  className={`fas fa-chevron-${
+                    isPreserveExpanded ? "up" : "down"
+                  } text-[#666] text-[12px]`}
+                ></i>
+              </button>
+            </div>
           </div>
         )}
 

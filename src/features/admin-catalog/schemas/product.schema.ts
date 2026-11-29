@@ -81,7 +81,7 @@ export const ProductSchema = z
     material: z.string().max(150, "Chất liệu tối đa 150 ký tự").optional(),
     careInstructions: z
       .string({ message: "Vui lòng nhập hướng dẫn bảo quản sản phẩm" })
-      .max(3000, "Hướng dẫn bảo quản tối đa 3000 ký tự")
+      .max(5000, "Hướng dẫn bảo quản tối đa 5000 ký tự")
       .refine(
         (v) =>
           v

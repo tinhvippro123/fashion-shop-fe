@@ -283,6 +283,7 @@ export function ProductForm({ productId, mode = "create" }: ProductFormProps) {
 
   const [uploadingTargets, setUploadingTargets] = useState<Record<string, boolean>>({});
   const [dragActiveTarget, setDragActiveTarget] = useState<string | null>(null);
+  const [defaultColorName, setDefaultColorName] = useState<string>("");
   const [generalUrlInput, setGeneralUrlInput] = useState("");
   const [colorUrlInputs, setColorUrlInputs] = useState<Record<string, string>>({});
   const [batchPrice, setBatchPrice] = useState("");
@@ -383,6 +384,11 @@ export function ProductForm({ productId, mode = "create" }: ProductFormProps) {
         const loadedSku = prod.sku || "";
         prevBasePriceRef.current = loadedPrice;
         prevSkuPrefixRef.current = toAsciiSkuToken(loadedSku) || autoSkuFallback;
+
+        const initialColorOpt = (prod.options || []).find((o) =>
+          isColorAttribute(o.name)
+        );
+        setDefaultColorName(initialColorOpt?.values?.[0] || "");
 
         form.reset({
           name: prod.name || "",
@@ -680,24 +686,9 @@ export function ProductForm({ productId, mode = "create" }: ProductFormProps) {
   };
 
   const setDefaultColor = (colorName: string) => {
-    const currentOpts = form.getValues("options") || [];
-    const colorOptIndex = currentOpts.findIndex((opt) =>
-      isColorAttribute(opt.name)
-    );
-    if (colorOptIndex !== -1) {
-      const vals = currentOpts[colorOptIndex].values || [];
-      if (vals.includes(colorName)) {
-        const reordered = [colorName, ...vals.filter((v) => v !== colorName)];
-        const updatedOpts = [...currentOpts];
-        updatedOpts[colorOptIndex] = {
-          ...updatedOpts[colorOptIndex],
-          values: reordered,
-        };
-        replaceOptions(updatedOpts);
-        syncVariantsFromOptions(updatedOpts);
-        toast.success(`Đã đặt "${colorName}" làm màu mặc định`);
-      }
-    }
+    setDefaultColorName(colorName);
+    form.setValue("status", form.getValues("status"), { shouldDirty: true });
+    toast.success(`Đã đặt "${colorName}" làm màu mặc định`);
   };
 
   const handleManualSyncVariants = () => {
@@ -961,12 +952,28 @@ export function ProductForm({ productId, mode = "create" }: ProductFormProps) {
 
     startTransition(async () => {
       try {
+        const effectiveDefaultColor =
+          defaultColorName && activeColorValues.includes(defaultColorName)
+            ? defaultColorName
+            : activeColorValues[0] || "";
+
+        const orderedColors = effectiveDefaultColor
+          ? [
+              effectiveDefaultColor,
+              ...activeColorValues.filter((c) => c !== effectiveDefaultColor),
+            ]
+          : activeColorValues;
+
+        const orderedOptions = cleanedOptions.map((opt) =>
+          isColorAttribute(opt.name) ? { ...opt, values: orderedColors } : opt
+        );
+
         let finalImages = (values.images || []).filter(Boolean);
         let normalizedColorImages = values.colorImages || {};
 
-        if (activeColorValues.length > 0) {
+        if (orderedColors.length > 0) {
           const nextMap: Record<string, string[]> = {};
-          for (const cName of activeColorValues) {
+          for (const cName of orderedColors) {
             nextMap[cName] = (values.colorImages?.[cName] || []).filter(Boolean);
           }
           normalizedColorImages = nextMap;
@@ -974,12 +981,22 @@ export function ProductForm({ productId, mode = "create" }: ProductFormProps) {
         }
 
         const effectiveRootSku = getEffectivePrefix(values.sku);
-        const normalizedVariants = (values.variants || []).map((v) => ({
-          ...v,
-          sku: toAsciiSkuToken(v.sku) || v.sku,
-          price: v.price > 0 ? v.price : values.price,
-          stock: Math.max(0, Math.round(Number(v.stock) || 0)),
-        }));
+        const colorAttrName = colorOption?.name || "Màu sắc";
+        const normalizedVariants = [...(values.variants || [])]
+          .sort((a, b) => {
+            if (!effectiveDefaultColor) return 0;
+            const aColor = a.options?.[colorAttrName] || "";
+            const bColor = b.options?.[colorAttrName] || "";
+            const aIsDef = aColor === effectiveDefaultColor ? 0 : 1;
+            const bIsDef = bColor === effectiveDefaultColor ? 0 : 1;
+            return aIsDef - bIsDef;
+          })
+          .map((v) => ({
+            ...v,
+            sku: toAsciiSkuToken(v.sku) || v.sku,
+            price: v.price > 0 ? v.price : values.price,
+            stock: Math.max(0, Math.round(Number(v.stock) || 0)),
+          }));
 
         const totalInitialStock = normalizedVariants.reduce(
           (sum, v) => sum + (v.stock || 0),
@@ -989,7 +1006,7 @@ export function ProductForm({ productId, mode = "create" }: ProductFormProps) {
         const payload = {
           ...values,
           sku: effectiveRootSku,
-          options: cleanedOptions,
+          options: orderedOptions,
           variants: normalizedVariants,
           images: finalImages,
           colorImages: normalizedColorImages,
@@ -1056,6 +1073,10 @@ export function ProductForm({ productId, mode = "create" }: ProductFormProps) {
     isColorAttribute(opt.name)
   );
   const activeColorValues = (colorOption?.values || []).filter(Boolean);
+  const resolvedDefaultColor =
+    defaultColorName && activeColorValues.includes(defaultColorName)
+      ? defaultColorName
+      : activeColorValues[0] || "";
 
   const hasBasicAndPrice =
     watchedName.trim().length >= 2 && Number(watchedPrice) >= 1000;
@@ -1247,7 +1268,7 @@ export function ProductForm({ productId, mode = "create" }: ProductFormProps) {
                           type="button"
                           onClick={() =>
                             field.onChange(
-                              "<p><strong>Chi tiết bảo quản sản phẩm:</strong></p><ul><li>Các sản phẩm thiết kế cao cấp và áo khoác đặc thù (dạ, tweed, lông cừu, chần bông) chỉ nên giặt khô để giữ chuẩn phom dáng.</li><li>Vải voan, lụa, chiffon, ren hai lớp ưu tiên giặt tay nhẹ nhàng với nước lạnh, không dùng chất tẩy rửa mạnh.</li><li>Vải dệt kim (len, thun dệt kim) sau khi giặt cần phơi ngang trên giàn phơi để tránh bai giãn.</li><li>Phân loại rõ trang phục đậm màu và sáng màu trước khi giặt; không ngâm quá lâu trong nước giặt.</li><li>Phơi tại nơi thoáng mát, có gió tự nhiên, tránh ánh nắng trực tiếp để bền màu lâu dài.</li></ul>"
+                              "<p>Chi tiết bảo quản sản phẩm :</p><p><strong>* Các sản phẩm thuộc dòng cao cấp (Senora) và áo khoác (dạ, tweed, lông, phao) chỉ giặt khô, tuyệt đối không giặt ướt.</strong></p><p>* Vải dệt kim: sau khi giặt sản phẩm phải được phơi ngang tránh bai giãn.</p><p>* Vải voan, lụa, chiffon nên giặt bằng tay.</p><p>* Vải thô, tuytsi, kaki không có phối hay trang trí đá cườm thì có thể giặt máy.</p><p>* Vải thô, tuytsi, kaki có phối màu tương phản hay trang trí voan, lụa, đá cườm thì cần giặt tay.</p><p>* Đồ Jeans nên hạn chế giặt bằng máy giặt vì sẽ làm phai màu jeans. Nếu giặt thì nên lộn trái sản phẩm khi giặt, đóng khuy, kéo khóa, không nên giặt chung cùng đồ sáng màu, tránh dính màu vào các sản phẩm khác.</p><p>* Các sản phẩm cần được giặt ngay không ngâm tránh bị loang màu, phân biệt màu và loại vải để tránh trường hợp vải phai. Không nên giặt sản phẩm với xà phòng có chất tẩy mạnh, nên giặt cùng xà phòng pha loãng.</p><p>* Các sản phẩm có thể giặt bằng máy thì chỉ nên để chế độ giặt nhẹ, vắt mức trung bình và nên phân các loại sản phẩm cùng màu và cùng loại vải khi giặt.</p><p>* Nên phơi sản phẩm tại chỗ thoáng mát, tránh ánh nắng trực tiếp sẽ dễ bị phai bạc màu, nên làm khô quần áo bằng cách phơi ở những điểm gió sẽ giữ màu vải tốt hơn.</p><p>* Những chất vải 100% cotton, không nên phơi sản phẩm bằng mắc áo mà nên vắt ngang sản phẩm lên dây phơi để tránh tình trạng rạn vải.</p><p>* Khi ủi sản phẩm bằng bàn là và sử dụng chế độ hơi nước sẽ làm cho sản phẩm dễ ủi phẳng, mát và không bị cháy, giữ màu sản phẩm được đẹp và bền lâu hơn. Nhiệt độ của bàn là tùy theo từng loại vải.</p>"
                             )
                           }
                           className="text-xs text-primary hover:underline font-medium cursor-pointer bg-transparent border-0 p-0"
@@ -1849,11 +1870,12 @@ export function ProductForm({ productId, mode = "create" }: ProductFormProps) {
                   </div>
                 ) : (
                   <div className="space-y-4">
-                    {activeColorValues.map((colorName, colorIdx) => {
+                    {activeColorValues.map((colorName) => {
                       const colorHex = getFashionColorHex(colorName);
                       const colorImgs = watchedColorImages?.[colorName] || [];
                       const isUploadingColor = Boolean(uploadingTargets[colorName]);
                       const isDragOverColor = dragActiveTarget === colorName;
+                      const isDefault = colorName === resolvedDefaultColor;
 
                       return (
                         <div
@@ -1869,7 +1891,7 @@ export function ProductForm({ productId, mode = "create" }: ProductFormProps) {
                               <span className="font-semibold text-sm">
                                 Màu {colorName}
                               </span>
-                              {colorIdx === 0 ? (
+                              {isDefault ? (
                                 <Badge className="bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 text-[10px] flex items-center gap-1 font-normal py-0.5">
                                   <Check className="h-2.5 w-2.5" /> Màu mặc định
                                 </Badge>
@@ -1907,7 +1929,7 @@ export function ProductForm({ productId, mode = "create" }: ProductFormProps) {
                                 handleRemoveColorImage(colorName, url)
                               }
                               colorName={colorName}
-                              isDefaultColor={colorIdx === 0}
+                              isDefaultColor={isDefault}
                             />
                           )}
 
