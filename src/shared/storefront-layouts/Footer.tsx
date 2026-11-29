@@ -268,9 +268,9 @@ export default function Footer() {
                 <li className="mb-[16px]">
                   <Link
                     href="/contact"
-                    className="text-[#221F20] font-medium block py-[2px] transition-all duration-200 hover:text-[#000] hover:pl-[5px]"
+                    className="text-[#555] font-normal block py-[2px] transition-all duration-200 hover:text-[#000] hover:pl-[5px]"
                   >
-                    Gửi yêu cầu liên hệ →
+                    Gửi yêu cầu liên hệ
                   </Link>
                 </li>
               </ul>
