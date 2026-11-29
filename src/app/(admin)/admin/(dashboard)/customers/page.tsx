@@ -1,18 +1,20 @@
 "use client";
 
-import { Suspense } from "react";
+import { Suspense, useState } from "react";
 import { Button } from "@/shared/ui/button";
 import { Download } from "lucide-react";
 import { CustomerTable, useCustomers } from "@/features/customers";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/ui/tabs";
 import { useRouter, useSearchParams, usePathname } from "next/navigation";
 import { toast } from "sonner";
+import { apiDownloadFile } from "@/shared/lib/api";
 
 function CustomersPageContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const pathname = usePathname();
   const { customers, isLoading, updateCustomerStatus } = useCustomers();
+  const [exporting, setExporting] = useState(false);
 
   const currentTab = searchParams.get("tab") || "active";
 
@@ -29,29 +31,23 @@ function CustomersPageContent() {
     router.push(`${pathname}?${params.toString()}`, { scroll: false });
   };
 
-  const handleExport = () => {
-    const rows = [
-      ["ID", "Ho ten", "Email", "SDT", "So don", "Tong chi tieu", "Trang thai"],
-      ...customers.map((c) => [
-        c.id,
-        `"${c.name.replace(/"/g, '""')}"`,
-        c.email,
-        c.phone,
-        String(c.orders),
-        `"${c.totalSpent}"`,
-        c.accountStatus,
-      ]),
-    ];
-    const csv =
-      "data:text/csv;charset=utf-8,\uFEFF" +
-      rows.map((r) => r.join(",")).join("\n");
-    const link = document.createElement("a");
-    link.href = encodeURI(csv);
-    link.download = "danh-sach-khach-hang.csv";
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    toast.success("Đã xuất danh sách khách hàng ra file CSV!");
+  const handleExport = async () => {
+    setExporting(true);
+    try {
+      await apiDownloadFile(
+        "/admin/customers/export",
+        "danh-sach-khach-hang-luxe.xlsx"
+      );
+      toast.success("Đã xuất danh sách khách hàng ra file Excel (.xlsx)!");
+    } catch (err) {
+      toast.error(
+        err instanceof Error
+          ? err.message
+          : "Không thể xuất danh sách khách hàng Excel"
+      );
+    } finally {
+      setExporting(false);
+    }
   };
 
   return (
@@ -68,14 +64,18 @@ function CustomersPageContent() {
             variant="outline"
             className="hidden sm:flex"
             onClick={handleExport}
+            disabled={exporting}
           >
-            <Download className="mr-2 h-4 w-4" /> Xuất dữ liệu
+            <Download className="mr-2 h-4 w-4" />{" "}
+            {exporting ? "Đang xuất..." : "Xuất Excel (.xlsx)"}
           </Button>
           <Button
             variant="outline"
             size="icon"
             className="sm:hidden"
             onClick={handleExport}
+            disabled={exporting}
+            title="Xuất Excel (.xlsx)"
           >
             <Download className="h-4 w-4" />
           </Button>

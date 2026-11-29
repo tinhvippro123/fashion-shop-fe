@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { toast } from "sonner";
-import { apiFetch } from "@/shared/lib/api";
+import { apiDownloadFile, apiFetch } from "@/shared/lib/api";
 import {
   ImportVariantOption,
   StockImportResponseDto,
@@ -47,12 +47,14 @@ import { EmptyState } from "@/shared/ui/empty-state";
 import {
   Boxes,
   DollarSign,
+  Download,
   Eye,
   FileSpreadsheet,
   PackagePlus,
   Plus,
   Search,
   Trash2,
+  Upload,
 } from "lucide-react";
 
 interface DraftImportItem {
@@ -82,6 +84,15 @@ export function StockImportManager() {
   const [selectedVariantToAdd, setSelectedVariantToAdd] = useState("");
   const [draftItems, setDraftItems] = useState<DraftImportItem[]>([]);
   const [submitting, setSubmitting] = useState(false);
+
+  // Excel export & import modal state
+  const [exporting, setExporting] = useState(false);
+  const [excelOpen, setExcelOpen] = useState(false);
+  const [excelSupplierName, setExcelSupplierName] = useState("");
+  const [excelNote, setExcelNote] = useState("");
+  const [excelFile, setExcelFile] = useState<File | null>(null);
+  const [excelUploading, setExcelUploading] = useState(false);
+  const [downloadingTemplate, setDownloadingTemplate] = useState(false);
 
   const loadData = useCallback(async () => {
     setIsLoading(true);
@@ -273,6 +284,120 @@ export function StockImportManager() {
     setCreateOpen(true);
   };
 
+  const handleExportReceipts = async () => {
+    setExporting(true);
+    try {
+      await apiDownloadFile(
+        "/admin/stock-imports/export",
+        "bao-cao-nhap-kho-luxe.xlsx"
+      );
+      toast.success("Đã xuất báo cáo lịch sử nhập kho ra file Excel (.xlsx)!");
+    } catch (err) {
+      toast.error(
+        err instanceof Error
+          ? err.message
+          : "Không thể xuất báo cáo nhập kho Excel"
+      );
+    } finally {
+      setExporting(false);
+    }
+  };
+
+  const handleOpenExcelModal = () => {
+    setExcelSupplierName("Xưởng May Thời Trang LUXE Việt Nam");
+    setExcelNote("");
+    setExcelFile(null);
+    setExcelOpen(true);
+  };
+
+  const handleDownloadTemplate = async () => {
+    setDownloadingTemplate(true);
+    try {
+      await apiDownloadFile(
+        "/admin/stock-imports/template",
+        "mau-nhap-kho-luxe.xlsx"
+      );
+      toast.success(
+        "Đã tải file Excel mẫu nhập kho (kèm danh mục tra cứu SKU)!"
+      );
+    } catch (err) {
+      toast.error(
+        err instanceof Error ? err.message : "Không thể tải file Excel mẫu"
+      );
+    } finally {
+      setDownloadingTemplate(false);
+    }
+  };
+
+  const handleExcelFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const chosen = e.target.files?.[0] || null;
+    if (!chosen) {
+      setExcelFile(null);
+      return;
+    }
+    if (!chosen.name.toLowerCase().endsWith(".xlsx")) {
+      toast.error("Vui lòng chọn tệp Excel đúng định dạng chuẩn .xlsx!");
+      e.target.value = "";
+      setExcelFile(null);
+      return;
+    }
+    if (chosen.size > 5 * 1024 * 1024) {
+      toast.error("Kích thước tệp Excel không được vượt quá 5MB!");
+      e.target.value = "";
+      setExcelFile(null);
+      return;
+    }
+    setExcelFile(chosen);
+  };
+
+  const handleSubmitExcelImport = async () => {
+    const trimmedSupplier = excelSupplierName.trim();
+    if (trimmedSupplier.length < 2 || trimmedSupplier.length > 100) {
+      toast.error("Tên nhà cung cấp phải từ 2 đến 100 ký tự!");
+      return;
+    }
+    if (excelNote.trim().length > 300) {
+      toast.error("Ghi chú không vượt quá 300 ký tự!");
+      return;
+    }
+    if (!excelFile) {
+      toast.error("Vui lòng chọn tệp Excel (.xlsx) cần nhập kho!");
+      return;
+    }
+
+    const formData = new FormData();
+    formData.append("file", excelFile);
+    formData.append("supplierName", trimmedSupplier);
+    if (excelNote.trim()) {
+      formData.append("note", excelNote.trim());
+    }
+
+    setExcelUploading(true);
+    try {
+      const created = await apiFetch<StockImportResponseDto>(
+        "/admin/stock-imports/import-excel",
+        {
+          method: "POST",
+          body: formData,
+        }
+      );
+      toast.success(
+        `Đã nhập kho từ Excel thành công (${created.importCode}: +${created.totalQuantity} SP / ${created.itemCount} SKU)!`
+      );
+      setExcelOpen(false);
+      setExcelFile(null);
+      await loadData();
+    } catch (err) {
+      toast.error(
+        err instanceof Error
+          ? err.message
+          : "Không thể nhập kho từ tệp Excel"
+      );
+    } finally {
+      setExcelUploading(false);
+    }
+  };
+
   const handleClearAllRows = () => {
     setDraftItems([]);
   };
@@ -383,9 +508,22 @@ export function StockImportManager() {
             giá vốn bình quân.
           </p>
         </div>
-        <Button onClick={handleOpenCreate}>
-          <PackagePlus className="mr-2 h-4 w-4" /> Tạo phiếu nhập kho
-        </Button>
+        <div className="flex flex-wrap items-center gap-2">
+          <Button
+            variant="outline"
+            onClick={handleExportReceipts}
+            disabled={exporting}
+          >
+            <Download className="mr-2 h-4 w-4" />{" "}
+            {exporting ? "Đang xuất..." : "Xuất Excel (.xlsx)"}
+          </Button>
+          <Button variant="secondary" onClick={handleOpenExcelModal}>
+            <Upload className="mr-2 h-4 w-4" /> Nhập từ Excel (.xlsx)
+          </Button>
+          <Button onClick={handleOpenCreate}>
+            <PackagePlus className="mr-2 h-4 w-4" /> Tạo phiếu nhập kho
+          </Button>
+        </div>
       </div>
 
       {/* KPI Summary Cards */}
@@ -976,6 +1114,125 @@ export function StockImportManager() {
               </Button>
             </div>
           </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Import Stock From Excel (.xlsx) Dialog */}
+      <Dialog open={excelOpen} onOpenChange={setExcelOpen}>
+        <DialogContent className="w-full max-w-[calc(100%-1rem)] sm:max-w-lg p-4 sm:p-6">
+          <DialogHeader>
+            <DialogTitle className="text-lg font-bold flex items-center gap-2">
+              <FileSpreadsheet className="h-5 w-5 text-emerald-600" />
+              Nhập kho hàng loạt từ Excel (.xlsx)
+            </DialogTitle>
+            <DialogDescription className="text-xs">
+              Tải lên tệp Excel theo mẫu chuẩn để tự động lập phiếu nhập kho, cộng tồn
+              kho và tính lại giá vốn bình quân gia quyền (WAC).
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="space-y-4 py-1">
+            {/* Step 1: Download template */}
+            <div className="rounded-lg border border-emerald-200/70 bg-emerald-50/50 dark:bg-emerald-950/20 dark:border-emerald-900/50 p-3 space-y-2">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div className="text-xs font-semibold text-foreground">
+                  Bước 1: Chuẩn bị tệp Excel theo mẫu
+                </div>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={handleDownloadTemplate}
+                  disabled={downloadingTemplate}
+                  className="h-7 text-xs shrink-0"
+                >
+                  <Download className="mr-1.5 h-3.5 w-3.5" />
+                  {downloadingTemplate ? "Đang tải..." : "Tải file mẫu (.xlsx)"}
+                </Button>
+              </div>
+              <p className="text-[11px] text-muted-foreground leading-relaxed">
+                • <strong>Sheet 1 (Nhap_Kho)</strong>: Điền <code>Mã SKU</code>,{" "}
+                <code>Số lượng nhập (1 – 10.000)</code> và{" "}
+                <code>Đơn giá vốn VNĐ (1.000 – 100.000.000)</code>.
+                <br />• <strong>Sheet 2 (Tra_Cuu_SKU)</strong>: Bảng tra cứu sẵn
+                toàn bộ mã SKU, tên sản phẩm, màu/size và tồn kho hiện tại.
+              </p>
+            </div>
+
+            {/* Step 2: Supplier & Note */}
+            <div className="space-y-1.5">
+              <Label className="text-xs font-semibold">
+                Nhà cung cấp <span className="text-red-500">*</span>
+              </Label>
+              <Input
+                list="excel-supplier-options"
+                maxLength={100}
+                placeholder="Nhập hoặc chọn nhà cung cấp (2 – 100 ký tự)..."
+                value={excelSupplierName}
+                onChange={(e) => setExcelSupplierName(e.target.value)}
+                className="h-9 text-xs"
+              />
+              <datalist id="excel-supplier-options">
+                {suggestedSuppliers.map((sup) => (
+                  <option key={sup} value={sup} />
+                ))}
+              </datalist>
+            </div>
+
+            <div className="space-y-1.5">
+              <Label className="text-xs font-semibold">
+                Ghi chú chứng từ (Không bắt buộc)
+              </Label>
+              <Textarea
+                rows={2}
+                maxLength={300}
+                placeholder="VD: Nhập kho lô hàng Excel đợt 1..."
+                value={excelNote}
+                onChange={(e) => setExcelNote(e.target.value)}
+                className="text-xs resize-none"
+              />
+            </div>
+
+            {/* Step 3: File picker */}
+            <div className="space-y-1.5">
+              <Label className="text-xs font-semibold">
+                Tệp Excel nhập kho (.xlsx, tối đa 5MB){" "}
+                <span className="text-red-500">*</span>
+              </Label>
+              <Input
+                type="file"
+                accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+                onChange={handleExcelFileChange}
+                className="h-9 text-xs cursor-pointer"
+              />
+              {excelFile && (
+                <p className="text-[11px] text-emerald-600 font-medium">
+                  Đã chọn: {excelFile.name} (
+                  {(excelFile.size / 1024).toFixed(1)} KB)
+                </p>
+              )}
+            </div>
+          </div>
+
+          <DialogFooter className="gap-2 sm:gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setExcelOpen(false)}
+              className="text-xs h-8"
+            >
+              Hủy bỏ
+            </Button>
+            <Button
+              type="button"
+              onClick={handleSubmitExcelImport}
+              disabled={excelUploading || !excelFile}
+              className="text-xs h-8 font-semibold"
+            >
+              <Upload className="mr-1.5 h-3.5 w-3.5" />
+              {excelUploading ? "Đang xử lý Excel..." : "Tải lên & Nhập kho"}
+            </Button>
+          </DialogFooter>
         </DialogContent>
       </Dialog>
     </div>

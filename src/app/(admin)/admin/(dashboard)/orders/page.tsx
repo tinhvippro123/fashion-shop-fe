@@ -1,12 +1,13 @@
 "use client";
 
-import { Suspense } from "react";
+import { Suspense, useState } from "react";
 import { Button } from "@/shared/ui/button";
 import { Download } from "lucide-react";
 import { OrderTable, useOrders } from "@/features/orders";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/ui/tabs";
 import { useRouter, useSearchParams, usePathname } from "next/navigation";
 import { toast } from "sonner";
+import { apiDownloadFile } from "@/shared/lib/api";
 
 function OrdersPageContent() {
   const router = useRouter();
@@ -15,6 +16,7 @@ function OrdersPageContent() {
 
   const currentTab = searchParams.get("tab") || "ALL";
   const { orders, isLoading, updateOrderStatus } = useOrders();
+  const [exporting, setExporting] = useState(false);
 
   const counts = {
     all: orders.length,
@@ -31,28 +33,18 @@ function OrdersPageContent() {
     router.push(`${pathname}?${params.toString()}`, { scroll: false });
   };
 
-  const handleExport = () => {
-    const rows = [
-      ["Ma don", "Khach hang", "Email", "Ngay dat", "Trang thai", "Tong tien"],
-      ...orders.map((o) => [
-        o.id,
-        `"${o.customerName.replace(/"/g, '""')}"`,
-        o.customerEmail || "",
-        o.date,
-        o.status,
-        `"${o.total}"`,
-      ]),
-    ];
-    const csv =
-      "data:text/csv;charset=utf-8,\uFEFF" +
-      rows.map((r) => r.join(",")).join("\n");
-    const link = document.createElement("a");
-    link.href = encodeURI(csv);
-    link.download = "danh-sach-don-hang.csv";
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    toast.success("Đã xuất danh sách đơn hàng ra file CSV!");
+  const handleExport = async () => {
+    setExporting(true);
+    try {
+      await apiDownloadFile("/admin/orders/export", "bao-cao-don-hang-luxe.xlsx");
+      toast.success("Đã xuất báo cáo đơn hàng ra file Excel (.xlsx)!");
+    } catch (err) {
+      toast.error(
+        err instanceof Error ? err.message : "Không thể xuất báo cáo đơn hàng Excel"
+      );
+    } finally {
+      setExporting(false);
+    }
   };
 
   return (
@@ -69,14 +61,18 @@ function OrdersPageContent() {
             variant="outline"
             className="hidden sm:flex"
             onClick={handleExport}
+            disabled={exporting}
           >
-            <Download className="mr-2 h-4 w-4" /> Xuất dữ liệu
+            <Download className="mr-2 h-4 w-4" />{" "}
+            {exporting ? "Đang xuất..." : "Xuất Excel (.xlsx)"}
           </Button>
           <Button
             variant="outline"
             size="icon"
             className="sm:hidden"
             onClick={handleExport}
+            disabled={exporting}
+            title="Xuất Excel (.xlsx)"
           >
             <Download className="h-4 w-4" />
           </Button>

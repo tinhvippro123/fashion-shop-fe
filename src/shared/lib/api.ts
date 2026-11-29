@@ -93,3 +93,58 @@ export async function apiFetch<T>(
   return result.data;
 }
 
+export async function apiDownloadFile(
+  path: string,
+  fallbackFilename: string,
+  options: RequestInit = {}
+): Promise<void> {
+  const headers = new Headers(options.headers || {});
+  const normalizedPath = path.startsWith("/") ? path : `/${path}`;
+  const res = await fetch(`${resolveApiBaseUrl()}${normalizedPath}`, {
+    ...options,
+    headers,
+    credentials: "include",
+    cache: "no-store",
+  });
+
+  if (!res.ok) {
+    let errorMsg = `Không thể tải tệp xuống (HTTP ${res.status})`;
+    let errorCode: string | undefined;
+    try {
+      const payload = (await res.json()) as ApiEnvelope<unknown>;
+      if (payload?.message) {
+        errorMsg = payload.message;
+      }
+      errorCode = payload?.code;
+    } catch {
+      // Non-JSON error response
+    }
+    throw new ApiError(errorMsg, errorCode, res.status);
+  }
+
+  const blob = await res.blob();
+  const disposition = res.headers.get("Content-Disposition") || "";
+  let filename = fallbackFilename;
+  const utf8Match = disposition.match(/filename\*=UTF-8''([^;]+)/i);
+  const plainMatch = disposition.match(/filename="?([^";]+)"?/i);
+  if (utf8Match?.[1]) {
+    try {
+      filename = decodeURIComponent(utf8Match[1].trim());
+    } catch {
+      filename = utf8Match[1].trim();
+    }
+  } else if (plainMatch?.[1]) {
+    filename = plainMatch[1].trim();
+  }
+
+  const objectUrl = window.URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = objectUrl;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  window.URL.revokeObjectURL(objectUrl);
+}
+
+
