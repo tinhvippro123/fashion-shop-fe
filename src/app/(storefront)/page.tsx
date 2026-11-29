@@ -53,32 +53,32 @@ export default function Home() {
 
       {/* 2. NEW ARRIVAL SECTION (Tối đa 10 sản phẩm) */}
       <section className="w-full min-[1200px]:px-[85px] px-[15px] mx-auto mt-[40px] mb-[60px]">
-        <div className="text-center mb-[25px]">
-          <h3 className="text-[28px] md:text-[32px] font-bold uppercase tracking-[3px] text-[#000] mb-[15px]">
+        <div className="text-center mb-[28px]">
+          <div className="title-section font-[family-name:var(--font-montserrat)] text-[22px] md:text-[30px] font-semibold uppercase tracking-[2px] leading-[32px] text-[#221f20] text-center mb-[20px]">
             NEW ARRIVAL
-          </h3>
-          <div className="flex justify-center">
-            <button
-              onClick={() => setActiveTab("women")}
-              className={`inline-block text-[17px] md:text-[18px] uppercase transition-colors mx-[10px] px-[15px] pb-[5px] border-b-2 cursor-pointer ${
-                activeTab === "women"
-                  ? "text-[#000] font-semibold border-[#000]"
-                  : "text-[#6c757d] border-transparent hover:text-[#000]"
-              }`}
-            >
-              WOMEN
-            </button>
-            <button
-              onClick={() => setActiveTab("men")}
-              className={`inline-block text-[17px] md:text-[18px] uppercase transition-colors mx-[10px] px-[15px] pb-[5px] border-b-2 cursor-pointer ${
-                activeTab === "men"
-                  ? "text-[#000] font-semibold border-[#000]"
-                  : "text-[#6c757d] border-transparent hover:text-[#000]"
-              }`}
-            >
-              MEN
-            </button>
           </div>
+          <ul className="flex justify-center items-center list-none p-0 m-0">
+            <li
+              onClick={() => setActiveTab("women")}
+              className={`inline-block font-[family-name:var(--font-montserrat)] text-[18px] md:text-[20px] leading-[30px] mr-[36px] md:mr-[56px] text-center cursor-pointer border-b-2 transition-colors ${
+                activeTab === "women"
+                  ? "text-[#221f20] border-[#221f20]"
+                  : "text-[#6c6d70] border-transparent hover:text-[#221f20]"
+              }`}
+            >
+              Women
+            </li>
+            <li
+              onClick={() => setActiveTab("men")}
+              className={`inline-block font-[family-name:var(--font-montserrat)] text-[18px] md:text-[20px] leading-[30px] text-center cursor-pointer border-b-2 transition-colors ${
+                activeTab === "men"
+                  ? "text-[#221f20] border-[#221f20]"
+                  : "text-[#6c6d70] border-transparent hover:text-[#221f20]"
+              }`}
+            >
+              Men
+            </li>
+          </ul>
         </div>
 
         <div>
@@ -88,7 +88,7 @@ export default function Home() {
               <div className="text-center mt-[24px]">
                 <Link
                   href="/danh-muc/nu"
-                  className="inline-block px-[40px] py-[12px] bg-white border border-[#333] text-[#333] font-normal text-[14px] uppercase tracking-[1px] no-underline rounded-tl-[20px] rounded-br-[20px] transition-all duration-300 hover:bg-[#000] hover:border-[#000] hover:text-white"
+                  className="inline-block px-[40px] py-[12px] bg-white border border-[#221f20] text-[#221f20] font-normal text-[14px] uppercase tracking-[1px] no-underline rounded-tl-[20px] rounded-br-[20px] transition-all duration-300 hover:bg-[#221f20] hover:border-[#221f20] hover:text-white"
                 >
                   Xem tất cả
                 </Link>
@@ -102,7 +102,7 @@ export default function Home() {
               <div className="text-center mt-[24px]">
                 <Link
                   href="/danh-muc/nam"
-                  className="inline-block px-[40px] py-[12px] bg-white border border-[#333] text-[#333] font-normal text-[14px] uppercase tracking-[1px] no-underline rounded-tl-[20px] rounded-br-[20px] transition-all duration-300 hover:bg-[#000] hover:border-[#000] hover:text-white"
+                  className="inline-block px-[40px] py-[12px] bg-white border border-[#221f20] text-[#221f20] font-normal text-[14px] uppercase tracking-[1px] no-underline rounded-tl-[20px] rounded-br-[20px] transition-all duration-300 hover:bg-[#221f20] hover:border-[#221f20] hover:text-white"
                 >
                   Xem tất cả
                 </Link>
@@ -119,9 +119,9 @@ export default function Home() {
       {(loadingSale || saleProducts.length > 0) && (
         <section className="w-full min-[1200px]:px-[85px] px-[15px] mx-auto my-[60px]">
           <div className="text-center mb-[25px]">
-            <h3 className="text-[28px] md:text-[32px] font-bold uppercase tracking-[3px] text-[#000]">
+            <div className="title-section font-[family-name:var(--font-montserrat)] text-[22px] md:text-[30px] font-semibold uppercase tracking-[2px] leading-[32px] text-[#221f20] text-center mb-[20px]">
               BEST SELLER & HOT DEALS
-            </h3>
+            </div>
           </div>
 
           <ProductSlider products={saleProducts} loading={loadingSale} sliderId="best-seller" />
@@ -129,7 +129,7 @@ export default function Home() {
           <div className="text-center mt-[24px]">
             <Link
               href="/danh-muc/sale"
-              className="inline-block px-[40px] py-[12px] bg-white border border-[#333] text-[#333] font-normal text-[14px] uppercase tracking-[1px] no-underline rounded-tl-[20px] rounded-br-[20px] transition-all duration-300 hover:bg-[#000] hover:border-[#000] hover:text-white"
+              className="inline-block px-[40px] py-[12px] bg-white border border-[#221f20] text-[#221f20] font-normal text-[14px] uppercase tracking-[1px] no-underline rounded-tl-[20px] rounded-br-[20px] transition-all duration-300 hover:bg-[#221f20] hover:border-[#221f20] hover:text-white"
             >
               Xem tất cả sản phẩm ưu đãi
             </Link>

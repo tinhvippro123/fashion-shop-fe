@@ -38,8 +38,6 @@ import {
   Settings,
   Boxes,
   PackagePlus,
-  ChevronDown,
-  ChevronUp,
   Loader2,
   RefreshCw,
 } from "lucide-react";
@@ -283,7 +281,6 @@ export function ProductForm({ productId, mode = "create" }: ProductFormProps) {
   const prevBasePriceRef = useRef<number>(0);
   const prevSkuPrefixRef = useRef<string>(autoSkuFallback);
 
-  const [showCareEditor, setShowCareEditor] = useState(false);
   const [uploadingTargets, setUploadingTargets] = useState<Record<string, boolean>>({});
   const [dragActiveTarget, setDragActiveTarget] = useState<string | null>(null);
   const [generalUrlInput, setGeneralUrlInput] = useState("");
@@ -382,10 +379,6 @@ export function ProductForm({ productId, mode = "create" }: ProductFormProps) {
           Object.values(resolvedColorImages)[0]?.[0] ||
           "";
 
-        if (prod.careInstructions && prod.careInstructions.trim().length > 0) {
-          setShowCareEditor(true);
-        }
-
         const loadedPrice = Number(prod.basePrice || 0);
         const loadedSku = prod.sku || "";
         prevBasePriceRef.current = loadedPrice;
@@ -396,7 +389,7 @@ export function ProductForm({ productId, mode = "create" }: ProductFormProps) {
           description: prod.description || "",
           price: loadedPrice,
           discountPercent: prod.discountPercent ?? 0,
-          isNew: prod.isNew ?? true,
+          isNew: Boolean((prod.isNew ?? false) && !(prod.isBestSeller ?? false)),
           isBestSeller: prod.isBestSeller ?? false,
           sku: loadedSku,
           stock: prod.totalStock ?? 0,
@@ -463,7 +456,6 @@ export function ProductForm({ productId, mode = "create" }: ProductFormProps) {
   const watchedSku = useWatch({ control: form.control, name: "sku" }) || "";
   const watchedDiscount =
     useWatch({ control: form.control, name: "discountPercent" }) || 0;
-  const watchedCare = useWatch({ control: form.control, name: "careInstructions" }) || "";
   const watchedColorImages =
     (useWatch({
       control: form.control,
@@ -1241,63 +1233,42 @@ export function ProductForm({ productId, mode = "create" }: ProductFormProps) {
                   )}
                 />
 
-                {/* Collapsible Care Instructions */}
-                <div className="rounded-md border bg-muted/20">
-                  <button
-                    type="button"
-                    onClick={() => setShowCareEditor((prev) => !prev)}
-                    className="w-full flex items-center justify-between px-3.5 py-2.5 text-left hover:bg-muted/40 transition-colors rounded-md cursor-pointer"
-                  >
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-sm font-medium">
-                        Hướng dẫn bảo quản (Tab Bảo quản)
-                      </span>
-                      <span className="text-xs text-muted-foreground">
-                        {watchedCare && watchedCare.replace(/<[^>]*>/g, "").trim().length > 0
-                          ? "· Đã tùy chỉnh riêng"
-                          : "· Đang dùng mặc định thương hiệu"}
-                      </span>
-                    </div>
-                    <span className="inline-flex items-center gap-1 text-xs text-muted-foreground shrink-0">
-                      {showCareEditor ? (
-                        <>
-                          Thu gọn <ChevronUp className="h-4 w-4" />
-                        </>
-                      ) : (
-                        <>
-                          Tùy chỉnh <ChevronDown className="h-4 w-4" />
-                        </>
-                      )}
-                    </span>
-                  </button>
-
-                  {showCareEditor && (
-                    <div className="px-3.5 pb-3.5 pt-1 border-t">
-                      <FormField
-                        control={form.control}
-                        name="careInstructions"
-                        render={({ field }) => (
-                          <FormItem className="mt-2">
-                            <FormControl>
-                              <div className="rounded-md border flex flex-col bg-card">
-                                <RichTextEditor
-                                  value={field.value || ""}
-                                  onChange={field.onChange}
-                                  placeholder="Nhập lưu ý giặt ủi riêng cho chất liệu sản phẩm này..."
-                                  editorClassName="min-h-[150px] border-none"
-                                />
-                              </div>
-                            </FormControl>
-                            <p className="text-xs text-muted-foreground">
-                              Nếu để trống, hệ thống tự hiển thị hướng dẫn bảo quản tiêu chuẩn của LUXE.
-                            </p>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-                    </div>
+                <FormField
+                  control={form.control}
+                  name="careInstructions"
+                  render={({ field }) => (
+                    <FormItem>
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <FormLabel>
+                          Hướng dẫn bảo quản (Tab Bảo quản){" "}
+                          <span className="text-red-500">*</span>
+                        </FormLabel>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            field.onChange(
+                              "<p><strong>Chi tiết bảo quản sản phẩm:</strong></p><ul><li>Các sản phẩm thiết kế cao cấp và áo khoác đặc thù (dạ, tweed, lông cừu, chần bông) chỉ nên giặt khô để giữ chuẩn phom dáng.</li><li>Vải voan, lụa, chiffon, ren hai lớp ưu tiên giặt tay nhẹ nhàng với nước lạnh, không dùng chất tẩy rửa mạnh.</li><li>Vải dệt kim (len, thun dệt kim) sau khi giặt cần phơi ngang trên giàn phơi để tránh bai giãn.</li><li>Phân loại rõ trang phục đậm màu và sáng màu trước khi giặt; không ngâm quá lâu trong nước giặt.</li><li>Phơi tại nơi thoáng mát, có gió tự nhiên, tránh ánh nắng trực tiếp để bền màu lâu dài.</li></ul>"
+                            )
+                          }
+                          className="text-xs text-primary hover:underline font-medium cursor-pointer bg-transparent border-0 p-0"
+                        >
+                          + Chèn mẫu bảo quản chuẩn
+                        </button>
+                      </div>
+                      <FormControl>
+                        <div className="rounded-md border flex flex-col bg-card">
+                          <RichTextEditor
+                            value={field.value || ""}
+                            onChange={field.onChange}
+                            placeholder="Nhập hướng dẫn giặt ủi, bảo quản chất liệu sản phẩm..."
+                            editorClassName="min-h-[150px] border-none"
+                          />
+                        </div>
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
                   )}
-                </div>
+                />
               </CardContent>
             </Card>
 
@@ -2397,65 +2368,14 @@ export function ProductForm({ productId, mode = "create" }: ProductFormProps) {
             </Card>
           </div>
 
-          {/* RIGHT COLUMN (1/3 on Desktop >= 1280px, STICKY): Checklist + Classification */}
-          <div className="xl:col-span-4 flex flex-col gap-5 sm:gap-6 xl:sticky xl:top-36">
-            {/* Readiness Checklist & Quick Jump */}
-            <Card>
-              <CardHeader className="pb-3">
-                <div className="flex items-center justify-between gap-2">
-                  <CardTitle className="text-base">Sẵn sàng đăng bán</CardTitle>
-                  <Badge variant="secondary" className="font-mono text-xs">
-                    {completedChecklistCount}/{checklistItems.length}
-                  </Badge>
-                </div>
-                <CardDescription className="text-xs">
-                  Bấm vào từng mục để cuộn nhanh tới vị trí nhập.
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-1.5">
-                {checklistItems.map((item) => (
-                  <button
-                    key={item.label}
-                    type="button"
-                    onClick={() => scrollToSection(item.target)}
-                    className="w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-md text-left hover:bg-muted/60 transition-colors cursor-pointer"
-                  >
-                    <span className="flex items-center gap-2.5 min-w-0">
-                      <span
-                        className={cn(
-                          "w-4 h-4 rounded-full flex items-center justify-center shrink-0 border transition-colors",
-                          item.done
-                            ? "bg-neutral-900 border-neutral-900 text-white dark:bg-white dark:border-white dark:text-neutral-900"
-                            : "border-neutral-300 dark:border-neutral-700"
-                        )}
-                      >
-                        {item.done && <Check className="h-2.5 w-2.5 stroke-[3]" />}
-                      </span>
-                      <span
-                        className={cn(
-                          "text-xs truncate",
-                          item.done
-                            ? "text-foreground font-medium"
-                            : "text-muted-foreground"
-                        )}
-                      >
-                        {item.label}
-                      </span>
-                    </span>
-                    <span className="text-[11px] text-muted-foreground shrink-0">
-                      {item.hint}
-                    </span>
-                  </button>
-                ))}
-              </CardContent>
-            </Card>
-
-            {/* Classification & Storefront Badges */}
+          {/* RIGHT COLUMN (1/3 on Desktop >= 1280px): Classification at top + Sticky compact Checklist */}
+          <div className="xl:col-span-4 flex flex-col gap-5 sm:gap-6 xl:self-stretch">
+            {/* Classification & Storefront Badges (Normal scroll flow at top so all fields & switches are immediately accessible) */}
             <Card id="section-classification" className="scroll-mt-40 sm:scroll-mt-36">
               <CardHeader>
                 <CardTitle className="text-base">Phân loại & Hiển thị</CardTitle>
                 <CardDescription className="text-xs">
-                  Danh mục, thương hiệu, chất liệu và nhãn nổi bật.
+                  Danh mục, thương hiệu, chất liệu và nhãn nổi bật (chọn tối đa 1 nhãn).
                 </CardDescription>
               </CardHeader>
               <CardContent className="grid gap-4">
@@ -2570,13 +2490,20 @@ export function ProductForm({ productId, mode = "create" }: ProductFormProps) {
                           Nhãn NEW (Hàng mới)
                         </FormLabel>
                         <p className="text-[11px] text-muted-foreground">
-                          Hiển thị huy hiệu NEW trên ảnh sản phẩm
+                          Hiển thị huy hiệu NEW màu cam (bật sẽ tự tắt Best Seller)
                         </p>
                       </div>
                       <FormControl>
                         <Switch
                           checked={Boolean(field.value)}
-                          onCheckedChange={field.onChange}
+                          onCheckedChange={(checked) => {
+                            field.onChange(checked);
+                            if (checked) {
+                              form.setValue("isBestSeller", false, {
+                                shouldDirty: true,
+                              });
+                            }
+                          }}
                         />
                       </FormControl>
                     </FormItem>
@@ -2593,18 +2520,76 @@ export function ProductForm({ productId, mode = "create" }: ProductFormProps) {
                           Nhãn BEST SELLER
                         </FormLabel>
                         <p className="text-[11px] text-muted-foreground">
-                          Hiển thị trong mục Best Seller & Hot Deals
+                          Hiển thị huy hiệu Best Seller & mục Bán chạy (bật sẽ tự tắt NEW)
                         </p>
                       </div>
                       <FormControl>
                         <Switch
                           checked={Boolean(field.value)}
-                          onCheckedChange={field.onChange}
+                          onCheckedChange={(checked) => {
+                            field.onChange(checked);
+                            if (checked) {
+                              form.setValue("isNew", false, {
+                                shouldDirty: true,
+                              });
+                            }
+                          }}
                         />
                       </FormControl>
                     </FormItem>
                   )}
                 />
+              </CardContent>
+            </Card>
+
+            {/* Readiness Checklist & Quick Jump (Compact sticky card that follows scroll without clipping!) */}
+            <Card className="xl:sticky xl:top-28">
+              <CardHeader className="pb-3">
+                <div className="flex items-center justify-between gap-2">
+                  <CardTitle className="text-base">Sẵn sàng đăng bán</CardTitle>
+                  <Badge variant="secondary" className="font-mono text-xs">
+                    {completedChecklistCount}/{checklistItems.length}
+                  </Badge>
+                </div>
+                <CardDescription className="text-xs">
+                  Bấm vào từng mục để cuộn nhanh tới vị trí nhập.
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-1.5">
+                {checklistItems.map((item) => (
+                  <button
+                    key={item.label}
+                    type="button"
+                    onClick={() => scrollToSection(item.target)}
+                    className="w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-md text-left hover:bg-muted/60 transition-colors cursor-pointer"
+                  >
+                    <span className="flex items-center gap-2.5 min-w-0">
+                      <span
+                        className={cn(
+                          "w-4 h-4 rounded-full flex items-center justify-center shrink-0 border transition-colors",
+                          item.done
+                            ? "bg-neutral-900 border-neutral-900 text-white dark:bg-white dark:border-white dark:text-neutral-900"
+                            : "border-neutral-300 dark:border-neutral-700"
+                        )}
+                      >
+                        {item.done && <Check className="h-2.5 w-2.5 stroke-[3]" />}
+                      </span>
+                      <span
+                        className={cn(
+                          "text-xs truncate",
+                          item.done
+                            ? "text-foreground font-medium"
+                            : "text-muted-foreground"
+                        )}
+                      >
+                        {item.label}
+                      </span>
+                    </span>
+                    <span className="text-[11px] text-muted-foreground shrink-0">
+                      {item.hint}
+                    </span>
+                  </button>
+                ))}
               </CardContent>
             </Card>
           </div>

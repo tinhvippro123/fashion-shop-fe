@@ -498,29 +498,34 @@ export function StockImportManager() {
 
   return (
     <div className="flex flex-col gap-6 w-full pb-10">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
+      <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
+        <div className="min-w-0">
           <h2 className="text-2xl font-bold tracking-tight">
             Nhập kho (Stock Import)
           </h2>
-          <p className="text-muted-foreground">
+          <p className="text-muted-foreground text-sm">
             Quản lý phiếu nhập hàng từ nhà cung cấp, tự động cộng tồn kho và tính
             giá vốn bình quân.
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap sm:flex-nowrap items-center gap-2 shrink-0">
           <Button
             variant="outline"
             onClick={handleExportReceipts}
             disabled={exporting}
+            className="whitespace-nowrap"
           >
             <Download className="mr-2 h-4 w-4" />{" "}
             {exporting ? "Đang xuất..." : "Xuất Excel (.xlsx)"}
           </Button>
-          <Button variant="secondary" onClick={handleOpenExcelModal}>
+          <Button
+            variant="outline"
+            onClick={handleOpenExcelModal}
+            className="whitespace-nowrap"
+          >
             <Upload className="mr-2 h-4 w-4" /> Nhập từ Excel (.xlsx)
           </Button>
-          <Button onClick={handleOpenCreate}>
+          <Button onClick={handleOpenCreate} className="whitespace-nowrap">
             <PackagePlus className="mr-2 h-4 w-4" /> Tạo phiếu nhập kho
           </Button>
         </div>

@@ -76,7 +76,7 @@ export default function ProductSlider({
             spaceBetween: 30,
           },
         }}
-        className="w-full"
+        className="w-[calc(100%+16px)] !-mx-[8px] !px-[8px]"
       >
         {products.map((product) => (
           <SwiperSlide key={product.id}>

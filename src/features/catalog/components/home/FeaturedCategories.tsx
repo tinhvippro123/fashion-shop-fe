@@ -95,10 +95,10 @@ export default function FeaturedCategories() {
 
   return (
     <section className="w-full min-[1200px]:px-[85px] px-[15px] mx-auto my-[40px] xl:my-[60px]">
-      <div className="text-center mb-[25px]">
-        <h3 className="text-[28px] md:text-[32px] font-bold uppercase tracking-[3px] text-[#000]">
+      <div className="text-center mb-[24px]">
+        <div className="title-section font-[family-name:var(--font-montserrat)] text-[22px] md:text-[30px] font-semibold uppercase tracking-[2px] leading-[32px] text-[#221f20] text-center mb-[20px]">
           DANH MỤC NỔI BẬT
-        </h3>
+        </div>
       </div>
 
       <div className={containerClass}>

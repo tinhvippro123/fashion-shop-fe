@@ -8,8 +8,7 @@ import { useCartStore } from "@/features/cart-and-order/stores/cart.store";
 import { useAuthStore } from "@/features/users/stores/auth.store";
 import { toast } from "react-toastify";
 import { apiFetch } from "@/shared/lib/api";
-import { formatPrice } from "@/shared/utils/format";
-import { Ruler } from "lucide-react";
+import { formatPrice, isLightColorHex } from "@/shared/utils/format";
 import { getSizeSortOrder } from "@/shared/utils/size";
 import { MAX_CART_ITEM_QTY } from "@/shared/utils/validation";
 
@@ -167,11 +166,11 @@ export default function ProductInfo({
 
   return (
     <div className="w-full">
-      <h2 className="font-bold uppercase mb-[16px] text-[22px] md:text-[24px] xl:text-[28px] text-[#222] leading-tight md:leading-none mt-0 pt-0">
+      <h1 className="font-[family-name:var(--font-montserrat)] font-semibold uppercase mb-[16px] text-[22px] md:text-[26px] xl:text-[30px] text-[#221f20] leading-[32px] md:leading-[36px] xl:leading-[40px] mt-0 pt-0">
         {product.name}
-      </h2>
+      </h1>
 
-      <div className="flex items-center mb-[24px] text-[#6c757d] text-[14px]">
+      <div className="flex items-center mb-[24px] text-[#6c6d70] text-[14px]">
         <div className="mr-[24px]">
           <span>SKU: {product.sku || `SP-${product.id}`}</span>
         </div>
@@ -188,20 +187,16 @@ export default function ProductInfo({
       </div>
 
       {/* Price */}
-      <div className="flex items-center gap-[15px] mb-[24px]">
-        <div
-          className={`font-bold text-[24px] ${
-            hasDiscount ? "text-[#e10600]" : "text-[#222]"
-          }`}
-        >
+      <div className="flex flex-wrap items-center gap-[12px] mb-[24px]">
+        <b className="inline font-[family-name:var(--font-montserrat)] font-semibold text-[20px] sm:text-[24px] leading-[28px] sm:leading-[32px] text-[#221f20] text-left">
           {formatPrice(effectivePrice)}
-        </div>
+        </b>
         {hasDiscount && (
           <>
-            <div className="text-[16px] text-[#999] line-through">
+            <del className="font-[family-name:var(--font-montserrat)] text-[14px] sm:text-[16px] leading-[22px] sm:leading-[24px] text-[#a8a9ad] line-through">
               {formatPrice(baseUnitPrice)}
-            </div>
-            <span className="bg-[#da251d] text-white text-[12px] font-bold px-[8px] py-[2px] rounded">
+            </del>
+            <span className="bg-[#dc633a] text-white text-[12px] font-semibold leading-[16px] px-[8px] py-[3px] rounded-[2px]">
               -{product.discountPercent}%
             </span>
           </>
@@ -210,33 +205,48 @@ export default function ProductInfo({
 
       {/* Colors */}
       <div className="mb-[24px] mt-[16px]">
-        <div className="mb-[8px] text-[18px]">
-          <span className="font-bold text-[#222]">Màu sắc:</span>{" "}
-          <span className="text-[#333]">{selectedColor?.color?.name}</span>
-        </div>
-        <div className="flex flex-wrap gap-[10px]">
+        <p className="mb-[12px] font-[family-name:var(--font-montserrat)] text-[18px] md:text-[20px] leading-[26px] md:leading-[30px] font-semibold text-[#221f20]">
+          Màu sắc: {selectedColor?.color?.name}
+        </p>
+        <div className="flex flex-wrap items-center gap-[14px]">
           {product.productColors.map((pc) => {
             if (pc.isActive === false) return null;
             const isSelected = pc.id === selectedColor.id;
+            const isLight = isLightColorHex(pc.color.hexCode);
             return (
               <button
                 key={pc.id}
+                type="button"
                 onClick={() => {
                   onColorChange(pc.id);
                   setSelectedVariantId(null);
                   setQuantity(1);
                   setSizeError(false);
                 }}
-                className={`relative w-[22px] h-[22px] rounded-full border transition-transform duration-200 hover:scale-110 cursor-pointer ${
-                  pc.color.hexCode?.toUpperCase() === "#FFFFFF"
-                    ? "border-[#ccc]"
-                    : "border-transparent"
+                className={`relative w-[20px] h-[20px] rounded-full border flex items-center justify-center transition-transform duration-200 hover:scale-110 cursor-pointer p-0 ${
+                  isLight ? "border-[#d1d5db]" : "border-transparent"
                 }`}
                 style={{ backgroundColor: pc.color.hexCode }}
                 title={pc.color.name}
+                aria-label={`Màu ${pc.color.name}`}
               >
                 {isSelected && (
-                  <i className="fas fa-check absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-[10px] text-white mix-blend-difference"></i>
+                  <svg
+                    viewBox="0 0 12 12"
+                    fill="none"
+                    className={`w-[11px] h-[11px] pointer-events-none ${
+                      isLight ? "" : "drop-shadow-[0_0.5px_1px_rgba(0,0,0,0.35)]"
+                    }`}
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="M2.2 6.2L4.8 8.8L9.8 3.4"
+                      stroke={isLight ? "#221f20" : "#ffffff"}
+                      strokeWidth="1.8"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
                 )}
               </button>
             );
@@ -246,8 +256,8 @@ export default function ProductInfo({
 
       {/* Sizes */}
       <div className="mb-[24px]">
-        <div className="mb-[16px]">
-          <div className="flex flex-wrap gap-[8px]">
+        <div className="mb-[12px]">
+          <div className="flex flex-wrap gap-[12px]">
             {sortedVariants.map((variant) => {
               const isOutOfStock = variant.stock <= 0;
               const isSelected = selectedVariantId === variant.id;
@@ -255,6 +265,7 @@ export default function ProductInfo({
               return (
                 <button
                   key={variant.id}
+                  type="button"
                   disabled={isOutOfStock}
                   onClick={() => {
                     setSelectedVariantId(variant.id);
@@ -262,15 +273,33 @@ export default function ProductInfo({
                     setSizeError(false);
                   }}
                   title={isOutOfStock ? "Hết hàng" : `Còn ${variant.stock} SP`}
-                  className={`min-w-[40px] h-[40px] leading-[38px] text-center border text-[14px] transition-colors ${
+                  className={`relative min-w-[48px] px-[6px] h-[32px] flex items-center justify-center bg-white border border-solid font-[family-name:var(--font-montserrat)] text-[16px] leading-[24px] uppercase text-left transition-colors ${
                     isOutOfStock
-                      ? "bg-[#f8f9fa] text-[#ccc] border-[#eee] line-through cursor-not-allowed"
+                      ? "border-[#e7e8e9] text-[#6c6d70] cursor-not-allowed"
                       : isSelected
-                      ? "border-[#000] text-[#000] font-bold"
-                      : "border-[#ddd] text-[#999] hover:border-[#000] hover:text-[#000] cursor-pointer"
+                      ? "border-[#221f20] text-[#221f20] font-semibold cursor-pointer"
+                      : "border-[#e7e8e9] text-[#6c6d70] font-normal hover:border-[#221f20] hover:text-[#221f20] cursor-pointer"
                   }`}
                 >
-                  {variant.size.name}
+                  <span>{variant.size.name}</span>
+                  {isOutOfStock && (
+                    <svg
+                      className="absolute inset-0 w-full h-full pointer-events-none"
+                      viewBox="0 0 48 32"
+                      fill="none"
+                      preserveAspectRatio="none"
+                      aria-hidden="true"
+                    >
+                      <line
+                        x1="6"
+                        y1="27"
+                        x2="42"
+                        y2="5"
+                        stroke="#6c6d70"
+                        strokeWidth="1"
+                      />
+                    </svg>
+                  )}
                 </button>
               );
             })}
@@ -298,10 +327,31 @@ export default function ProductInfo({
 
         <button
           type="button"
-          className="mt-[12px] inline-flex items-center gap-[7px] text-[#555] hover:text-[#111] text-[13px] font-normal transition-colors cursor-pointer bg-transparent border-0 p-0"
+          className="mt-[4px] inline-flex items-center gap-[8px] font-[family-name:var(--font-montserrat)] text-[#221f20] hover:text-[#000] text-[12px] leading-[16px] font-normal transition-colors cursor-pointer bg-transparent border-0 p-0"
           onClick={() => setIsSizeGuideOpen(true)}
         >
-          <Ruler className="w-4 h-4 text-[#777]" />
+          <svg
+            width="14"
+            height="14"
+            viewBox="0 0 16 16"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+            className="shrink-0"
+            aria-hidden="true"
+          >
+            <path
+              d="M11.6 1.2L14.8 4.4L4.4 14.8L1.2 11.6L11.6 1.2Z"
+              stroke="#221f20"
+              strokeWidth="1.2"
+              strokeLinejoin="round"
+            />
+            <path
+              d="M9.6 3.2L11.1 4.7M7.7 5.1L8.8 6.2M5.8 7L7.3 8.5M3.9 8.9L5 10"
+              stroke="#221f20"
+              strokeWidth="1.1"
+              strokeLinecap="round"
+            />
+          </svg>
           <span>Kiểm tra size của bạn</span>
         </button>
       </div>

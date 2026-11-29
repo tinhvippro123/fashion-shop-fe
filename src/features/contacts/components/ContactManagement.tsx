@@ -217,11 +217,7 @@ export function ContactManagement() {
         </div>
 
         <div className="rounded-lg border bg-card">
-          {isLoading ? (
-            <div className="p-4">
-              <TableSkeleton rows={5} columns={5} />
-            </div>
-          ) : filteredContacts.length === 0 ? (
+          {!isLoading && filteredContacts.length === 0 ? (
             <div className="py-16 px-4 text-center text-muted-foreground space-y-2">
               <Mail className="h-8 w-8 mx-auto opacity-40" />
               <p className="text-sm font-medium text-foreground">
@@ -247,7 +243,10 @@ export function ContactManagement() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {filteredContacts.map((item) => (
+                {isLoading ? (
+                  <TableSkeleton rows={5} columns={5} />
+                ) : (
+                  filteredContacts.map((item) => (
                   <TableRow
                     key={item.id}
                     className="cursor-pointer hover:bg-muted/40"
@@ -316,7 +315,8 @@ export function ContactManagement() {
                       </div>
                     </TableCell>
                   </TableRow>
-                ))}
+                  ))
+                )}
               </TableBody>
             </Table>
           )}

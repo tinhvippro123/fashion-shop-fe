@@ -223,12 +223,12 @@ export default function Header() {
   return (
     <>
       <header
-        className="sticky top-0 z-[1020] bg-white py-[17px] w-full"
+        className="sticky top-0 z-[1020] bg-white w-full"
         style={{ position: "sticky", WebkitPosition: "sticky" } as React.CSSProperties}
       >
-        <div className="w-full min-[1200px]:px-[85px] px-[15px] mx-auto grid grid-cols-[1fr_auto_1fr] items-center relative after:content-[''] after:absolute after:bottom-[-17px] min-[1200px]:after:left-[85px] min-[1200px]:after:right-[85px] after:left-[15px] after:right-[15px] after:h-[1px] after:bg-[#e1e1e1]">
+        <div className="w-full min-[1200px]:px-[85px] px-[15px] h-[66px] xl:h-[74px] mx-auto grid grid-cols-[1fr_auto_1fr] items-center relative after:content-[''] after:absolute after:bottom-0 min-[1200px]:after:left-[85px] min-[1200px]:after:right-[85px] after:left-[15px] after:right-[15px] after:h-[1px] after:bg-[#e1e1e1]">
           {/* Left: Desktop Nav or Mobile Hamburger */}
-          <div className="flex items-center justify-start">
+          <div className="flex items-center justify-start h-full">
             <button
               onClick={toggleMobileMenu}
               className="block xl:hidden bg-transparent border-none text-[#000] text-[20px] cursor-pointer"
@@ -239,151 +239,163 @@ export default function Header() {
 
             {/* DESKTOP NAVIGATION */}
             <nav className="hidden xl:flex items-center h-full">
-              {/* NỮ Menu */}
-              <div className="group flex items-center h-full">
-                <Link
-                  href="/danh-muc/nu"
-                  className="h-full flex items-center text-[12px] font-semibold text-[#333] group-hover:text-[#000] mr-[16px] uppercase tracking-[0.5px] transition-colors relative cursor-pointer"
-                >
-                  NỮ
-                </Link>
+              <ul className="flex items-center h-full list-none m-0 p-0">
+                {/* NỮ Menu */}
+                <li className="group py-[24px] mr-[14px] leading-[24px]">
+                  <Link
+                    href="/danh-muc/nu"
+                    className="inline font-[family-name:var(--font-montserrat)] text-[12px] min-[1440px]:text-[13px] font-semibold leading-[24px] text-[#221f20] group-hover:text-[#000] text-left uppercase transition-colors cursor-pointer whitespace-nowrap"
+                  >
+                    NỮ
+                  </Link>
 
-                <div className="absolute left-[85px] right-[85px] top-full w-auto bg-white border border-[#f1f1f1] shadow-[0_12px_24px_rgba(0,0,0,0.06)] py-[35px] px-[50px] opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300 z-[1000] hidden xl:flex before:content-[''] before:absolute before:-top-[20px] before:left-0 before:w-full before:h-[20px] before:bg-transparent before:z-[1001]">
-                  <div className="w-[240px] shrink-0 pr-[40px] border-r border-[#eee]">
-                    <Link
-                      href="/danh-muc/nu"
-                      className="block font-bold mb-[14px] text-[#333] text-[14px] hover:text-[#000] uppercase transition-colors"
-                    >
-                      ALL ITEMS
-                    </Link>
-                    <Link
-                      href="/danh-muc/hang-nu-moi-ve"
-                      className="block font-bold mb-[14px] text-[#333] text-[14px] hover:text-[#000] uppercase transition-colors"
-                    >
-                      NEW ARRIVAL
-                    </Link>
-                    <Link
-                      href="/danh-muc/sale-nu"
-                      className="block font-bold text-[#e10600] text-[13px] hover:text-[#000] uppercase transition-colors"
-                    >
-                      SẢN PHẨM SALE
-                    </Link>
+                  <div className="absolute left-[85px] right-[85px] top-full w-auto bg-white border border-[#f1f1f1] shadow-[0_12px_24px_rgba(0,0,0,0.06)] py-[35px] px-[28px] 2xl:px-[50px] opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300 z-[1000] hidden xl:flex before:content-[''] before:absolute before:-top-[20px] before:left-0 before:w-full before:h-[20px] before:bg-transparent before:z-[1001]">
+                    <div className="w-[200px] 2xl:w-[240px] shrink-0 pr-[28px] 2xl:pr-[40px] border-r border-[#eee]">
+                      <Link
+                        href="/danh-muc/nu"
+                        className="block font-bold mb-[14px] text-[#333] text-[14px] hover:text-[#000] uppercase transition-colors"
+                      >
+                        ALL ITEMS
+                      </Link>
+                      <Link
+                        href="/danh-muc/hang-nu-moi-ve"
+                        className="block font-bold mb-[14px] text-[#333] text-[14px] hover:text-[#000] uppercase transition-colors"
+                      >
+                        NEW ARRIVAL
+                      </Link>
+                      <Link
+                        href="/danh-muc/sale-nu"
+                        className="block font-bold text-[#e10600] text-[13px] hover:text-[#000] uppercase transition-colors"
+                      >
+                        SẢN PHẨM SALE
+                      </Link>
+                    </div>
+                    <div className="flex-1 flex flex-wrap gap-y-[24px] gap-x-[28px] 2xl:gap-x-[60px] pl-[32px] 2xl:pl-[60px] content-start">
+                      {womenNavGroups.map((group) => (
+                        <div key={group.title} className="w-[160px] min-w-[140px]">
+                          <Link
+                            href={`/danh-muc/${group.slug}`}
+                            className="block font-bold text-[#333] text-[14px] uppercase mb-[14px] hover:text-[#000] tracking-[0.5px] transition-colors"
+                          >
+                            {group.title}
+                          </Link>
+                          <ul className="list-none p-0 m-0 space-y-[10px]">
+                            {group.items.map((item) => (
+                              <li key={item.name}>
+                                <Link
+                                  href={item.href}
+                                  className="text-[13px] text-[#6c757d] hover:text-[#000] hover:font-medium transition-colors block leading-relaxed"
+                                >
+                                  {item.name}
+                                </Link>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      ))}
+                    </div>
                   </div>
-                  <div className="flex-1 flex gap-[60px] pl-[60px] content-start">
-                    {womenNavGroups.map((group) => (
-                      <div key={group.title} className="w-[160px] min-w-[140px]">
-                        <Link
-                          href={`/danh-muc/${group.slug}`}
-                          className="block font-bold text-[#333] text-[14px] uppercase mb-[14px] hover:text-[#000] tracking-[0.5px] transition-colors"
-                        >
-                          {group.title}
-                        </Link>
-                        <ul className="list-none p-0 m-0 space-y-[10px]">
-                          {group.items.map((item) => (
-                            <li key={item.name}>
-                              <Link
-                                href={item.href}
-                                className="text-[13px] text-[#6c757d] hover:text-[#000] hover:font-medium transition-colors block leading-relaxed"
-                              >
-                                {item.name}
-                              </Link>
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                    ))}
+                </li>
+
+                {/* NAM Menu */}
+                <li className="group py-[24px] mr-[14px] leading-[24px]">
+                  <Link
+                    href="/danh-muc/nam"
+                    className="inline font-[family-name:var(--font-montserrat)] text-[12px] min-[1440px]:text-[13px] font-semibold leading-[24px] text-[#221f20] group-hover:text-[#000] text-left uppercase transition-colors cursor-pointer whitespace-nowrap"
+                  >
+                    NAM
+                  </Link>
+
+                  <div className="absolute left-[85px] right-[85px] top-full w-auto bg-white border border-[#f1f1f1] shadow-[0_12px_24px_rgba(0,0,0,0.06)] py-[35px] px-[28px] 2xl:px-[50px] opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300 z-[1000] hidden xl:flex before:content-[''] before:absolute before:-top-[20px] before:left-0 before:w-full before:h-[20px] before:bg-transparent before:z-[1001]">
+                    <div className="w-[200px] 2xl:w-[240px] shrink-0 pr-[28px] 2xl:pr-[40px] border-r border-[#eee]">
+                      <Link
+                        href="/danh-muc/nam"
+                        className="block font-bold mb-[14px] text-[#333] text-[14px] hover:text-[#000] uppercase transition-colors"
+                      >
+                        ALL ITEMS
+                      </Link>
+                      <Link
+                        href="/danh-muc/hang-nam-moi-ve"
+                        className="block font-bold mb-[14px] text-[#333] text-[14px] hover:text-[#000] uppercase transition-colors"
+                      >
+                        NEW ARRIVAL
+                      </Link>
+                      <Link
+                        href="/danh-muc/sale-nam"
+                        className="block font-bold text-[#e10600] text-[13px] hover:text-[#000] uppercase transition-colors"
+                      >
+                        SẢN PHẨM SALE
+                      </Link>
+                    </div>
+                    <div className="flex-1 flex flex-wrap gap-y-[24px] gap-x-[36px] 2xl:gap-x-[70px] pl-[32px] 2xl:pl-[60px] content-start">
+                      {menNavGroups.map((group) => (
+                        <div key={group.title} className="w-[160px] min-w-[140px]">
+                          <Link
+                            href={`/danh-muc/${group.slug}`}
+                            className="block font-bold text-[#333] text-[14px] uppercase mb-[14px] hover:text-[#000] tracking-[0.5px] transition-colors"
+                          >
+                            {group.title}
+                          </Link>
+                          <ul className="list-none p-0 m-0 space-y-[10px]">
+                            {group.items.map((item) => (
+                              <li key={item.name}>
+                                <Link
+                                  href={item.href}
+                                  className="text-[13px] text-[#6c757d] hover:text-[#000] hover:font-medium transition-colors block leading-relaxed"
+                                >
+                                  {item.name}
+                                </Link>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      ))}
+                    </div>
                   </div>
-                </div>
-              </div>
+                </li>
 
-              {/* NAM Menu */}
-              <div className="group flex items-center h-full">
-                <Link
-                  href="/danh-muc/nam"
-                  className="h-full flex items-center text-[12px] font-semibold text-[#333] group-hover:text-[#000] mr-[16px] uppercase tracking-[0.5px] transition-colors relative cursor-pointer"
-                >
-                  NAM
-                </Link>
+                {/* SALE Item */}
+                <li className="py-[24px] mr-[14px] leading-[24px]">
+                  <Link
+                    href="/danh-muc/sale"
+                    className="inline font-[family-name:var(--font-montserrat)] text-[12px] min-[1440px]:text-[13px] font-semibold leading-[24px] text-[#e10600] hover:text-[#b5121b] text-left uppercase transition-colors whitespace-nowrap"
+                  >
+                    SALE
+                  </Link>
+                </li>
 
-                <div className="absolute left-[85px] right-[85px] top-full w-auto bg-white border border-[#f1f1f1] shadow-[0_12px_24px_rgba(0,0,0,0.06)] py-[35px] px-[50px] opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300 z-[1000] hidden xl:flex before:content-[''] before:absolute before:-top-[20px] before:left-0 before:w-full before:h-[20px] before:bg-transparent before:z-[1001]">
-                  <div className="w-[240px] shrink-0 pr-[40px] border-r border-[#eee]">
-                    <Link
-                      href="/danh-muc/nam"
-                      className="block font-bold mb-[14px] text-[#333] text-[14px] hover:text-[#000] uppercase transition-colors"
-                    >
-                      ALL ITEMS
-                    </Link>
-                    <Link
-                      href="/danh-muc/hang-nam-moi-ve"
-                      className="block font-bold mb-[14px] text-[#333] text-[14px] hover:text-[#000] uppercase transition-colors"
-                    >
-                      NEW ARRIVAL
-                    </Link>
-                    <Link
-                      href="/danh-muc/sale-nam"
-                      className="block font-bold text-[#e10600] text-[13px] hover:text-[#000] uppercase transition-colors"
-                    >
-                      SẢN PHẨM SALE
-                    </Link>
-                  </div>
-                  <div className="flex-1 flex gap-[70px] pl-[60px] content-start">
-                    {menNavGroups.map((group) => (
-                      <div key={group.title} className="w-[160px] min-w-[140px]">
-                        <Link
-                          href={`/danh-muc/${group.slug}`}
-                          className="block font-bold text-[#333] text-[14px] uppercase mb-[14px] hover:text-[#000] tracking-[0.5px] transition-colors"
-                        >
-                          {group.title}
-                        </Link>
-                        <ul className="list-none p-0 m-0 space-y-[10px]">
-                          {group.items.map((item) => (
-                            <li key={item.name}>
-                              <Link
-                                href={item.href}
-                                className="text-[13px] text-[#6c757d] hover:text-[#000] hover:font-medium transition-colors block leading-relaxed"
-                              >
-                                {item.name}
-                              </Link>
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
+                <li className="py-[24px] mr-[14px] leading-[24px]">
+                  <Link
+                    href="/order/tracking"
+                    className="inline font-[family-name:var(--font-montserrat)] text-[12px] min-[1440px]:text-[13px] font-semibold leading-[24px] text-[#221f20] hover:text-[#000] text-left uppercase transition-colors whitespace-nowrap"
+                  >
+                    TRA CỨU ĐƠN
+                  </Link>
+                </li>
 
-              {/* SALE Item */}
-              <Link
-                href="/danh-muc/sale"
-                className="text-[12px] font-bold text-[#e10600] hover:text-[#b5121b] py-[10px] mr-[16px] uppercase tracking-[0.5px] transition-colors whitespace-nowrap flex items-center"
-              >
-                SALE
-              </Link>
+                <li className="py-[24px] mr-[14px] leading-[24px]">
+                  <Link
+                    href="/pages/ve-chung-toi"
+                    className="inline font-[family-name:var(--font-montserrat)] text-[12px] min-[1440px]:text-[13px] font-semibold leading-[24px] text-[#221f20] hover:text-[#000] text-left uppercase transition-colors whitespace-nowrap"
+                  >
+                    VỀ CHÚNG TÔI
+                  </Link>
+                </li>
 
-              <Link
-                href="/order/tracking"
-                className="text-[12px] font-semibold text-[#333] hover:text-[#000] py-[10px] mr-[14px] uppercase tracking-[0.5px] transition-colors whitespace-nowrap"
-              >
-                TRA CỨU ĐƠN
-              </Link>
-              <Link
-                href="/pages/ve-chung-toi"
-                className="text-[12px] font-semibold text-[#333] hover:text-[#000] py-[10px] mr-[14px] uppercase tracking-[0.5px] transition-colors whitespace-nowrap"
-              >
-                VỀ CHÚNG TÔI
-              </Link>
-              <Link
-                href="/contact"
-                className="text-[12px] font-semibold text-[#333] hover:text-[#000] py-[10px] uppercase tracking-[0.5px] transition-colors whitespace-nowrap"
-              >
-                LIÊN HỆ
-              </Link>
+                <li className="py-[24px] leading-[24px]">
+                  <Link
+                    href="/contact"
+                    className="inline font-[family-name:var(--font-montserrat)] text-[12px] min-[1440px]:text-[13px] font-semibold leading-[24px] text-[#221f20] hover:text-[#000] text-left uppercase transition-colors whitespace-nowrap"
+                  >
+                    LIÊN HỆ
+                  </Link>
+                </li>
+              </ul>
             </nav>
           </div>
 
           {/* Center: Logo (Guaranteed 50% Center via grid-cols-[1fr_auto_1fr]) */}
-          <div className="flex items-center justify-center px-2">
+          <div className="flex items-center justify-center px-3">
             <Link
               href="/"
               className="inline-block text-center cursor-pointer transition-opacity hover:opacity-90"
@@ -392,16 +404,16 @@ export default function Header() {
               <img
                 src="/client/img/logo.png"
                 alt="Luxe Fashion"
-                className="h-[38px] w-auto block mx-auto object-contain"
+                className="h-[36px] xl:h-[40px] min-[1440px]:h-[42px] w-auto block mx-auto object-contain"
               />
             </Link>
           </div>
 
           {/* Right: Search and User Actions */}
-          <div className="flex items-center justify-end gap-[18px]">
+          <div className="flex items-center justify-end gap-[18px] min-[1440px]:gap-[20px]">
             <form
               onSubmit={handleSearch}
-              className="hidden xl:flex items-center relative w-[250px] border border-[#e1e1e1] rounded px-[12px] py-[6px]"
+              className="hidden xl:flex items-center relative w-[235px] min-[1440px]:w-[265px] h-[38px] border border-[#e5e5e5] rounded-[4px] px-[12px]"
             >
               <button
                 type="submit"
@@ -417,7 +429,7 @@ export default function Header() {
                 value={searchKeyword}
                 onChange={(e) => setSearchKeyword(e.target.value)}
                 placeholder="TÌM KIẾM SẢN PHẨM"
-                className="w-full border-none outline-none bg-transparent font-normal text-[12px] text-[#333] placeholder-[#888] tracking-wider"
+                className="w-full border-none outline-none bg-transparent font-normal text-[12px] text-[#221f20] placeholder-[#888] tracking-wide"
                 autoComplete="off"
               />
             </form>

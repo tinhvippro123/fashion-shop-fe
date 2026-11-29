@@ -7,7 +7,7 @@ import { useCartStore } from "@/features/cart-and-order/stores/cart.store";
 import { useAuthStore } from "@/features/users/stores/auth.store";
 import { toast } from "react-toastify";
 import { apiFetch } from "@/shared/lib/api";
-import { formatPrice, resolveImageUrl } from "@/shared/utils/format";
+import { formatPrice, isLightColorHex, resolveImageUrl } from "@/shared/utils/format";
 import { getSizeSortOrder } from "@/shared/utils/size";
 import { LuxeBagIcon, LuxeHeartIcon } from "@/shared/icons/LuxeIcons";
 import {
@@ -158,20 +158,50 @@ export default function ProductCard({
   return (
     <div className="mb-[30px] relative transition-all duration-300">
       {product.isNew && (
-        <div className="absolute top-[0px] -left-[5px] z-[10] bg-[#f7941d] text-white text-[11px] font-bold px-[12px] py-[4px] rounded-tr-[15px] shadow-[2px_2px_5px_rgba(0,0,0,0.2)] before:content-[''] before:absolute before:top-full before:left-0 before:w-0 before:h-0 before:border-t-[5px] before:border-t-[#961c1c] before:border-l-[5px] before:border-l-transparent uppercase tracking-wider">
-          NEW
+        <div className="absolute top-0 -left-[5px] sm:-left-[6px] z-[10] w-[58px] sm:w-[70px] h-[36px] sm:h-[44px] pointer-events-none select-none">
+          <svg
+            viewBox="0 0 70 44"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+            className="w-full h-full block"
+            aria-hidden="true"
+          >
+            <path
+              d="M5.4 0H52C61.8 0 69.2 10.5 69.2 23.5C69.2 26.5 68.7 28.5 68.2 29.2H0L5.4 0Z"
+              fill="#E7973E"
+            />
+            <path d="M0 29.2H6V44L0 29.2Z" fill="#AC2F33" />
+          </svg>
+          <span className="absolute top-0 left-0 right-[5px] sm:right-[6px] h-[24px] sm:h-[29px] flex items-center justify-center font-[family-name:var(--font-montserrat)] text-white text-[12px] sm:text-[14px] font-semibold leading-none uppercase">
+            NEW
+          </span>
         </div>
       )}
 
       {product.isBestSeller && !product.isNew && (
-        <div className="absolute top-[10px] -left-[5px] z-[10] bg-[#b8232a] text-white text-[11px] font-medium px-[12px] py-[4px] rounded-r-[15px] shadow-[2px_2px_5px_rgba(0,0,0,0.2)] before:content-[''] before:absolute before:top-full before:left-0 before:w-0 before:h-0 before:border-t-[5px] before:border-t-[#7a151b] before:border-l-[5px] before:border-l-transparent">
-          BEST SELLER
+        <div className="absolute top-0 -left-[5px] sm:-left-[6px] z-[10] w-[88px] sm:w-[106px] h-[36px] sm:h-[44px] pointer-events-none select-none">
+          <svg
+            viewBox="0 0 108 44"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+            className="w-full h-full block"
+            aria-hidden="true"
+          >
+            <path
+              d="M6 0H108L104.2 15C103 22.8 95.5 29.5 83 29.5H0L6 0Z"
+              fill="#AC2F33"
+            />
+            <path d="M0 29.5H6V44L0 29.5Z" fill="#D73831" />
+          </svg>
+          <span className="absolute top-0 left-[2px] right-[5px] sm:right-[6px] h-[24px] sm:h-[29px] flex items-center justify-center font-[family-name:var(--font-montserrat)] text-white text-[11px] sm:text-[14px] font-semibold leading-none tracking-[0.2px]">
+            Best Seller
+          </span>
         </div>
       )}
 
       {product.discountPercent && product.discountPercent > 0 ? (
         <div
-          className="absolute top-[10px] right-[10px] z-[10] bg-[#da251d] text-white text-[13px] font-bold w-[40px] h-[40px] flex items-center justify-center shadow-md"
+          className="absolute top-[8px] right-[8px] sm:top-[10px] sm:right-[10px] z-[10] bg-[#da251d] text-white text-[11px] sm:text-[13px] font-bold w-[34px] h-[34px] sm:w-[40px] sm:h-[40px] flex items-center justify-center shadow-md"
           style={{ borderRadius: "50% 50% 0 50%" }}
         >
           -{product.discountPercent}%
@@ -179,7 +209,7 @@ export default function ProductCard({
       ) : null}
 
       {/* Image container: Scoped hover so only hovering the image swaps it */}
-      <div className="group relative overflow-hidden aspect-[2/3] bg-[#f8f9fa] rounded-[4px]">
+      <div className="group relative overflow-hidden aspect-[2/3] bg-[#f8f9fa]">
         <Link href={`/product/${product.slug || product.id}`} className="block w-full h-full">
           {mainImage ? (
             /* eslint-disable-next-line @next/next/no-img-element */
@@ -216,24 +246,40 @@ export default function ProductCard({
 
       <div className="pt-[15px] text-left">
         <div className="flex justify-between items-center mb-[10px]">
-          <div className="flex gap-[5px]">
-            {product.productColors?.map((pc) => (
-              <div
-                key={pc.id}
-                className={`w-[18px] h-[18px] rounded-full cursor-pointer relative border transition-colors hover:border-gray-400 ${
-                  pc.color.hexCode?.toUpperCase() === "#FFFFFF"
-                    ? "border-[#ccc]"
-                    : "border-transparent"
-                }`}
-                style={{ backgroundColor: pc.color.hexCode }}
-                title={pc.color.name}
-                onClick={() => setActiveColorId(pc.id)}
-              >
-                {activeColorId === pc.id && (
-                  <i className="fas fa-check absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-white text-[8px] mix-blend-difference"></i>
-                )}
-              </div>
-            ))}
+          <div className="flex flex-wrap gap-[6px]">
+            {product.productColors?.map((pc) => {
+              const isLight = isLightColorHex(pc.color.hexCode);
+              return (
+                <div
+                  key={pc.id}
+                  className={`w-[18px] h-[18px] rounded-full cursor-pointer relative border flex items-center justify-center transition-colors hover:border-gray-400 ${
+                    isLight ? "border-[#d1d5db]" : "border-transparent"
+                  }`}
+                  style={{ backgroundColor: pc.color.hexCode }}
+                  title={pc.color.name}
+                  onClick={() => setActiveColorId(pc.id)}
+                >
+                  {activeColorId === pc.id && (
+                    <svg
+                      viewBox="0 0 12 12"
+                      fill="none"
+                      className={`w-[10px] h-[10px] pointer-events-none ${
+                        isLight ? "" : "drop-shadow-[0_0.5px_1px_rgba(0,0,0,0.35)]"
+                      }`}
+                      aria-hidden="true"
+                    >
+                      <path
+                        d="M2.2 6.2L4.8 8.8L9.8 3.4"
+                        stroke={isLight ? "#221f20" : "#ffffff"}
+                        strokeWidth="1.8"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
+                  )}
+                </div>
+              );
+            })}
           </div>
           <button
             onClick={handleToggleLike}
@@ -258,11 +304,11 @@ export default function ProductCard({
           </Link>
         </div>
 
-        <div className="flex justify-between items-end mb-[8px]">
-          <div className="flex items-baseline gap-[8px] pb-[2px]">
+        <div className="flex justify-between items-end gap-[6px] mb-[8px]">
+          <div className="flex flex-wrap items-baseline gap-x-[6px] sm:gap-x-[8px] pb-[2px] min-w-0">
             {product.discountPercent && product.discountPercent > 0 ? (
               <>
-                <span className="text-[16px] font-semibold text-[#221F20]">
+                <span className="text-[14px] sm:text-[16px] font-semibold text-[#221F20] whitespace-nowrap">
                   {formatPrice(
                     Math.round(
                       (product.basePrice *
@@ -271,12 +317,12 @@ export default function ProductCard({
                     )
                   )}
                 </span>
-                <span className="text-[13px] text-[#a8a9ad] line-through">
+                <span className="text-[12px] sm:text-[13px] text-[#a8a9ad] line-through whitespace-nowrap">
                   {formatPrice(product.basePrice)}
                 </span>
               </>
             ) : (
-              <span className="text-[16px] font-semibold text-[#221F20]">
+              <span className="text-[14px] sm:text-[16px] font-semibold text-[#221F20] whitespace-nowrap">
                 {formatPrice(product.basePrice)}
               </span>
             )}

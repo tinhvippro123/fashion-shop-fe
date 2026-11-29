@@ -84,9 +84,9 @@ export default function RecentlyViewedProducts({
 
   return (
     <section className="container-luxe px-[15px] min-[1200px]:px-[85px] mx-auto pt-[36px] pb-[64px] border-t border-[#f0f0f0]">
-      <h2 className="text-[22px] sm:text-[26px] font-semibold text-[#221F20] text-center tracking-[0.4px] mb-[26px] sm:mb-[32px]">
-        Sản phẩm đã xem
-      </h2>
+      <p className="viewed-products--title font-[family-name:var(--font-montserrat)] text-[24px] sm:text-[32px] md:text-[38px] font-semibold uppercase tracking-[2px] leading-[34px] sm:leading-[40px] md:leading-[46px] text-[#221f20] text-center mt-0 mb-[28px] md:mb-[40px]">
+        SẢN PHẨM ĐÃ XEM
+      </p>
       <ProductSlider products={products} sliderId="recently-viewed-slider" />
     </section>
   );

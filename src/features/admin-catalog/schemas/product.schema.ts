@@ -80,9 +80,18 @@ export const ProductSchema = z
     brand: z.string().max(50, "Nhãn hiệu tối đa 50 ký tự").optional(),
     material: z.string().max(150, "Chất liệu tối đa 150 ký tự").optional(),
     careInstructions: z
-      .string()
-      .max(500, "Hướng dẫn bảo quản tối đa 500 ký tự")
-      .optional(),
+      .string({ message: "Vui lòng nhập hướng dẫn bảo quản sản phẩm" })
+      .max(3000, "Hướng dẫn bảo quản tối đa 3000 ký tự")
+      .refine(
+        (v) =>
+          v
+            .replace(/<[^>]*>/g, "")
+            .replace(/&nbsp;/gi, " ")
+            .trim().length >= 5,
+        {
+          message: "Vui lòng nhập hướng dẫn bảo quản sản phẩm (tối thiểu 5 ký tự)",
+        }
+      ),
     images: z.array(z.string()).optional(),
     colorImages: z.record(z.string(), z.array(z.string())).optional(),
     options: z.array(ProductOptionSchema).optional(),
@@ -90,6 +99,13 @@ export const ProductSchema = z
     status: z.enum(["draft", "published"]),
   })
   .superRefine((data, ctx) => {
+    if (data.isNew && data.isBestSeller) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["isBestSeller"],
+        message: "Chỉ được bật 1 trong 2 nhãn: NEW hoặc BEST SELLER",
+      });
+    }
     if (data.status === "published") {
       if (!data.price || data.price < 1000) {
         ctx.addIssue({

@@ -8,6 +8,7 @@ import {
 } from "@/features/catalog/types/product";
 import { useAuthStore } from "@/features/users/stores/auth.store";
 import { apiFetch } from "@/shared/lib/api";
+import { getSizeSortOrder } from "@/shared/utils/size";
 import { toast } from "react-toastify";
 import { CheckCircle2, Info, Lock } from "lucide-react";
 
@@ -148,15 +149,16 @@ export default function ProductTabs({
   };
 
   return (
-    <div className="mt-[32px]">
-      <ul className="flex flex-wrap gap-[24px] border-b border-[#f0f0f0] mb-[24px] list-none p-0">
+    <div className="mt-[36px]">
+      <ul className="flex flex-wrap gap-[24px] sm:gap-[32px] border-b border-[#ebebeb] mb-[24px] list-none p-0">
         <li>
           <button
+            type="button"
             onClick={() => setActiveTab("intro")}
-            className={`pb-[8px] text-[13px] font-bold uppercase transition-colors cursor-pointer ${
+            className={`pb-[12px] font-[family-name:var(--font-montserrat)] text-[12px] sm:text-[13px] font-semibold uppercase transition-colors cursor-pointer ${
               activeTab === "intro"
-                ? "text-[#222] border-b-2 border-[#000]"
-                : "text-[#6c757d] hover:text-[#222] border-b-2 border-transparent"
+                ? "text-[#221f20] border-b-2 border-[#221f20]"
+                : "text-[#6c6d70] hover:text-[#221f20] border-b-2 border-transparent"
             }`}
           >
             Giới thiệu
@@ -164,11 +166,12 @@ export default function ProductTabs({
         </li>
         <li>
           <button
+            type="button"
             onClick={() => setActiveTab("detail")}
-            className={`pb-[8px] text-[13px] font-bold uppercase transition-colors cursor-pointer ${
+            className={`pb-[12px] font-[family-name:var(--font-montserrat)] text-[12px] sm:text-[13px] font-semibold uppercase transition-colors cursor-pointer ${
               activeTab === "detail"
-                ? "text-[#222] border-b-2 border-[#000]"
-                : "text-[#6c757d] hover:text-[#222] border-b-2 border-transparent"
+                ? "text-[#221f20] border-b-2 border-[#221f20]"
+                : "text-[#6c6d70] hover:text-[#221f20] border-b-2 border-transparent"
             }`}
           >
             Chi tiết sản phẩm
@@ -176,11 +179,12 @@ export default function ProductTabs({
         </li>
         <li>
           <button
+            type="button"
             onClick={() => setActiveTab("preserve")}
-            className={`pb-[8px] text-[13px] font-bold uppercase transition-colors cursor-pointer ${
+            className={`pb-[12px] font-[family-name:var(--font-montserrat)] text-[12px] sm:text-[13px] font-semibold uppercase transition-colors cursor-pointer ${
               activeTab === "preserve"
-                ? "text-[#222] border-b-2 border-[#000]"
-                : "text-[#6c757d] hover:text-[#222] border-b-2 border-transparent"
+                ? "text-[#221f20] border-b-2 border-[#221f20]"
+                : "text-[#6c6d70] hover:text-[#221f20] border-b-2 border-transparent"
             }`}
           >
             Bảo quản
@@ -188,11 +192,12 @@ export default function ProductTabs({
         </li>
         <li>
           <button
+            type="button"
             onClick={() => setActiveTab("reviews")}
-            className={`pb-[8px] text-[13px] font-bold uppercase transition-colors cursor-pointer ${
+            className={`pb-[12px] font-[family-name:var(--font-montserrat)] text-[12px] sm:text-[13px] font-semibold uppercase transition-colors cursor-pointer ${
               activeTab === "reviews"
-                ? "text-[#222] border-b-2 border-[#000]"
-                : "text-[#6c757d] hover:text-[#222] border-b-2 border-transparent"
+                ? "text-[#221f20] border-b-2 border-[#221f20]"
+                : "text-[#6c6d70] hover:text-[#221f20] border-b-2 border-transparent"
             }`}
           >
             Đánh giá ({reviews.length})
@@ -222,6 +227,7 @@ export default function ProductTabs({
             <div className="text-center mt-[16px] relative">
               <div className="absolute top-1/2 left-0 right-0 h-[1px] bg-[#eee] -z-10"></div>
               <button
+                type="button"
                 onClick={() => setIsDescExpanded(!isDescExpanded)}
                 className="bg-white border border-[#eee] rounded-full w-[30px] h-[30px] flex items-center justify-center mx-auto hover:bg-gray-50 transition-colors cursor-pointer"
               >
@@ -235,28 +241,93 @@ export default function ProductTabs({
           </div>
         )}
 
-        {activeTab === "detail" && (
-          <div className="text-[#6c757d] text-[14px] leading-[1.8] animate-fadeIn space-y-2">
-            {product.material && (
-              <p>
-                <strong>Chất liệu:</strong> {product.material}
-              </p>
-            )}
-            <p>
-              <strong>Dòng sản phẩm:</strong> {product.category?.name || "LUXE Fashion"}
-            </p>
-            <p>
-              <strong>Thương hiệu:</strong> {product.brand || "LUXE Fashion"}
-            </p>
-            <p>
-              <strong>Mã sản phẩm:</strong> {product.sku || `SP-${product.id}`}
-            </p>
-            <p>
-              <strong>Màu sắc có sẵn:</strong>{" "}
-              {product.productColors.map((c) => c.color.name).join(", ")}
-            </p>
-          </div>
-        )}
+        {activeTab === "detail" && (() => {
+          const catSlug = (product.category?.slug || "").toLowerCase();
+          const parentSlug = (product.category?.parent?.slug || "").toLowerCase();
+          const skuUpper = (product.sku || "").toUpperCase();
+          const isMen =
+            catSlug === "nam" ||
+            catSlug.endsWith("-nam") ||
+            parentSlug === "nam" ||
+            parentSlug.endsWith("-nam") ||
+            skuUpper.startsWith("LX-M");
+          const isWomen =
+            catSlug === "nu" ||
+            catSlug.endsWith("-nu") ||
+            parentSlug === "nu" ||
+            parentSlug.endsWith("-nu") ||
+            skuUpper.startsWith("LX-W");
+
+          const productLine = isWomen ? "Ladies" : isMen ? "Men" : "LUXE Fashion";
+          const rawGroupName =
+            product.category?.parent?.name || product.category?.name || "Thời trang";
+          const groupName = rawGroupName.replace(/\s+(Nữ|Nam)$/i, "").trim();
+
+          const activeColors = product.productColors
+            .filter((c) => c.isActive !== false)
+            .map((c) => c.color.name);
+
+          const uniqueSizes = Array.from(
+            new Map(
+              product.productColors
+                .filter((c) => c.isActive !== false)
+                .flatMap((c) => c.variants || [])
+                .filter((v) => v.size?.name)
+                .map((v) => [v.size.name, v.size])
+            ).values()
+          )
+            .sort((a, b) => {
+              const orderA =
+                a.sortOrder && a.sortOrder > 0
+                  ? a.sortOrder
+                  : getSizeSortOrder(a.name);
+              const orderB =
+                b.sortOrder && b.sortOrder > 0
+                  ? b.sortOrder
+                  : getSizeSortOrder(b.name);
+              return orderA - orderB;
+            })
+            .map((s) => s.name);
+
+          const detailRows: { label: string; value: string }[] = [
+            { label: "Dòng sản phẩm", value: productLine },
+            { label: "Nhóm sản phẩm", value: groupName },
+            ...(product.category?.name && product.category.name !== groupName
+              ? [{ label: "Kiểu thiết kế", value: product.category.name }]
+              : []),
+            ...(product.material?.trim()
+              ? [{ label: "Chất liệu", value: product.material.trim() }]
+              : []),
+            ...(activeColors.length > 0
+              ? [{ label: "Màu sắc", value: activeColors.join(", ") }]
+              : []),
+            ...(uniqueSizes.length > 0
+              ? [{ label: "Kích cỡ", value: uniqueSizes.join(", ") }]
+              : []),
+            { label: "Thương hiệu", value: product.brand || "LUXE" },
+            { label: "Mã sản phẩm", value: product.sku || `SP-${product.id}` },
+          ];
+
+          return (
+            <div className="animate-fadeIn font-[family-name:var(--font-montserrat)] text-[14px] leading-[24px] pb-[20px] border-b border-[#eee]">
+              <dl className="m-0 space-y-[10px]">
+                {detailRows.map((row) => (
+                  <div
+                    key={row.label}
+                    className="flex items-baseline gap-[16px]"
+                  >
+                    <dt className="w-[135px] sm:w-[175px] shrink-0 font-semibold text-[#221f20]">
+                      {row.label}
+                    </dt>
+                    <dd className="m-0 flex-1 font-normal text-[#57585a]">
+                      {row.value}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+          );
+        })()}
 
         {activeTab === "preserve" && (
           <div className="w-full max-w-full overflow-x-hidden animate-fadeIn">
