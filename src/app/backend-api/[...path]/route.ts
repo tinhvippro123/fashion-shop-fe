@@ -3,8 +3,6 @@ import { NextRequest, NextResponse } from "next/server";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const DEFAULT_CLOUD_BACKEND = "https://p01--fashion-be--rnw29wxrwqn8.code.run";
-
 function resolveBackendOrigin(): string {
   const cleaned = (process.env.BACKEND_URL || "")
     .trim()
@@ -14,13 +12,9 @@ function resolveBackendOrigin(): string {
     .replace(/\/+$/, "")
     .replace(/\/api$/i, "");
   if (!cleaned) {
-    return DEFAULT_CLOUD_BACKEND;
+    return "http://localhost:8081";
   }
-  const withProto = /^https?:\/\//i.test(cleaned) ? cleaned : `https://${cleaned}`;
-  if (withProto.includes("fashion-be") && withProto.includes("code.run")) {
-    return DEFAULT_CLOUD_BACKEND;
-  }
-  return withProto;
+  return /^https?:\/\//i.test(cleaned) ? cleaned : `https://${cleaned}`;
 }
 
 const ALLOWED_REQ_HEADERS = [
