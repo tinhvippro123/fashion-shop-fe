@@ -214,7 +214,15 @@ export default function ProductCard({
           {mainImage ? (
             /* eslint-disable-next-line @next/next/no-img-element */
             <img
-              src={hasError ? "/uploads/03321697-61dc-4f30-8da7-d25085a78741.webp" : mainImage}
+              src={
+                hasError
+                  ? typeof window !== "undefined" &&
+                    window.location.hostname !== "localhost" &&
+                    window.location.hostname !== "127.0.0.1"
+                    ? "https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=900&h=1200&q=85"
+                    : "/uploads/03321697-61dc-4f30-8da7-d25085a78741.webp"
+                  : mainImage
+              }
               alt={product.name}
               loading="lazy"
               decoding="async"

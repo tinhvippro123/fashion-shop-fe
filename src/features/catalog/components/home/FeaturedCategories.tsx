@@ -12,7 +12,7 @@ interface FeaturedBanner {
   targetUrl?: string | null;
 }
 
-const DEFAULT_FEATURED: FeaturedBanner[] = [
+const LOCAL_DEFAULT_FEATURED: FeaturedBanner[] = [
   {
     id: 1,
     title: "ĐẦM",
@@ -43,6 +43,51 @@ const DEFAULT_FEATURED: FeaturedBanner[] = [
   },
 ];
 
+const CLOUD_DEFAULT_FEATURED: FeaturedBanner[] = [
+  {
+    id: 1,
+    title: "ĐẦM",
+    subtitle: "BST Đầm xòe & đầm công sở thanh lịch",
+    targetUrl: "/danh-muc/dam-nu",
+    imageUrl:
+      "https://images.unsplash.com/photo-1595777457583-95e059d581b8?auto=format&fit=crop&w=900&h=1200&q=85",
+  },
+  {
+    id: 2,
+    title: "ÁO NỮ",
+    subtitle: "Sơ mi & áo kiểu tinh tế, hiện đại",
+    targetUrl: "/danh-muc/ao-nu",
+    imageUrl:
+      "https://images.unsplash.com/photo-1564257631407-4deb1f99d992?auto=format&fit=crop&w=900&h=1200&q=85",
+  },
+  {
+    id: 3,
+    title: "ÁO NAM",
+    subtitle: "Polo, sơ mi & blazer chuẩn phom lịch lãm",
+    targetUrl: "/danh-muc/ao-nam",
+    imageUrl:
+      "https://images.unsplash.com/photo-1617137984095-74e4e5e3613f?auto=format&fit=crop&w=900&h=1200&q=85",
+  },
+  {
+    id: 4,
+    title: "SẢN PHẨM SALE",
+    subtitle: "Ưu đãi đặc biệt giảm đến 25%",
+    targetUrl: "/danh-muc/sale",
+    imageUrl:
+      "https://images.unsplash.com/photo-1558769132-cb1aea458c5e?auto=format&fit=crop&w=900&h=1200&q=85",
+  },
+];
+
+function getFallbackFeatured(): FeaturedBanner[] {
+  if (typeof window !== "undefined") {
+    const host = window.location.hostname;
+    if (host !== "localhost" && host !== "127.0.0.1") {
+      return CLOUD_DEFAULT_FEATURED;
+    }
+  }
+  return LOCAL_DEFAULT_FEATURED;
+}
+
 export default function FeaturedCategories() {
   const [categories, setCategories] = useState<FeaturedBanner[] | null>(null);
 
@@ -50,13 +95,15 @@ export default function FeaturedCategories() {
     let active = true;
     apiFetch<FeaturedBanner[]>("/banners?position=FEATURED")
       .then((data) => {
-        if (active && Array.isArray(data)) {
+        if (active && Array.isArray(data) && data.length > 0) {
           setCategories(data);
+        } else if (active) {
+          setCategories(getFallbackFeatured());
         }
       })
       .catch(() => {
         if (active) {
-          setCategories(DEFAULT_FEATURED);
+          setCategories(getFallbackFeatured());
         }
       });
     return () => {

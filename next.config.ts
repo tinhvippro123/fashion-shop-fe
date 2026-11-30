@@ -1,8 +1,20 @@
 import type { NextConfig } from "next";
 
-const backendOrigin = (process.env.BACKEND_URL || "").replace(/\/+$/, "");
+function normalizeBackendOrigin(raw?: string): string {
+  const trimmed = (raw || "").trim().replace(/\/+$/, "").replace(/\/api$/i, "");
+  if (!trimmed) {
+    return "";
+  }
+  if (/^https?:\/\//i.test(trimmed)) {
+    return trimmed;
+  }
+  return `https://${trimmed}`;
+}
+
+const backendOrigin = normalizeBackendOrigin(process.env.BACKEND_URL);
 
 const nextConfig: NextConfig = {
+  devIndicators: false,
   images: {
     remotePatterns: [
       {
