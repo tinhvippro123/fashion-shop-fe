@@ -1,5 +1,7 @@
 import type { NextConfig } from "next";
 
+const backendOrigin = (process.env.BACKEND_URL || "").replace(/\/+$/, "");
+
 const nextConfig: NextConfig = {
   images: {
     remotePatterns: [
@@ -16,6 +18,17 @@ const nextConfig: NextConfig = {
         hostname: "res.cloudinary.com",
       },
     ],
+  },
+  async rewrites() {
+    if (!backendOrigin) {
+      return [];
+    }
+    return [
+      {
+        source: "/backend-api/:path*",
+        destination: `${backendOrigin}/api/:path*`,
+      },
+    ];
   },
 };
 

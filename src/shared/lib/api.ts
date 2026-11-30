@@ -1,12 +1,15 @@
 function resolveApiBaseUrl(): string {
   if (process.env.NEXT_PUBLIC_API_URL) {
-    return process.env.NEXT_PUBLIC_API_URL;
+    return process.env.NEXT_PUBLIC_API_URL.replace(/\/+$/, "");
   }
-  if (
-    typeof window !== "undefined" &&
-    window.location.hostname === "127.0.0.1"
-  ) {
-    return "http://127.0.0.1:8081/api";
+  if (typeof window !== "undefined") {
+    const host = window.location.hostname;
+    if (host === "127.0.0.1") {
+      return "http://127.0.0.1:8081/api";
+    }
+    if (host !== "localhost") {
+      return "/backend-api";
+    }
   }
   return "http://localhost:8081/api";
 }
