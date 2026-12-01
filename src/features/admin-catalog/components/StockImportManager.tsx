@@ -1126,42 +1126,37 @@ export function StockImportManager() {
       <Dialog open={excelOpen} onOpenChange={setExcelOpen}>
         <DialogContent className="w-full max-w-[calc(100%-1rem)] sm:max-w-lg p-4 sm:p-6">
           <DialogHeader>
-            <DialogTitle className="text-lg font-bold flex items-center gap-2">
-              <FileSpreadsheet className="h-5 w-5 text-emerald-600" />
-              Nhập kho hàng loạt từ Excel (.xlsx)
+            <DialogTitle className="text-lg font-semibold flex items-center gap-2">
+              <FileSpreadsheet className="h-5 w-5 text-muted-foreground" />
+              Nhập kho từ tệp Excel (.xlsx)
             </DialogTitle>
             <DialogDescription className="text-xs">
-              Tải lên tệp Excel theo mẫu chuẩn để tự động lập phiếu nhập kho, cộng tồn
-              kho và tính lại giá vốn bình quân gia quyền (WAC).
+              Tải lên bảng kê nhập hàng để hệ thống tự động lập phiếu nhập, cập nhật tồn kho và giá vốn bình quân (WAC).
             </DialogDescription>
           </DialogHeader>
 
           <div className="space-y-4 py-1">
-            {/* Step 1: Download template */}
-            <div className="rounded-lg border border-emerald-200/70 bg-emerald-50/50 dark:bg-emerald-950/20 dark:border-emerald-900/50 p-3 space-y-2">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            {/* Template download card */}
+            <div className="rounded-lg border border-border bg-muted/40 p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="space-y-1">
                 <div className="text-xs font-semibold text-foreground">
-                  Bước 1: Chuẩn bị tệp Excel theo mẫu
+                  Tệp mẫu nhập kho chuẩn
                 </div>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={handleDownloadTemplate}
-                  disabled={downloadingTemplate}
-                  className="h-7 text-xs shrink-0"
-                >
-                  <Download className="mr-1.5 h-3.5 w-3.5" />
-                  {downloadingTemplate ? "Đang tải..." : "Tải file mẫu (.xlsx)"}
-                </Button>
+                <p className="text-[11px] text-muted-foreground leading-relaxed">
+                  Điền mã SKU, số lượng và đơn giá vốn tại trang <span className="font-medium text-foreground">Nhap_Kho</span> (có kèm danh mục mã SKU hiện hành ở trang <span className="font-medium text-foreground">Tra_Cuu_SKU</span>).
+                </p>
               </div>
-              <p className="text-[11px] text-muted-foreground leading-relaxed">
-                • <strong>Sheet 1 (Nhap_Kho)</strong>: Điền <code>Mã SKU</code>,{" "}
-                <code>Số lượng nhập (1 – 10.000)</code> và{" "}
-                <code>Đơn giá vốn VNĐ (1.000 – 100.000.000)</code>.
-                <br />• <strong>Sheet 2 (Tra_Cuu_SKU)</strong>: Bảng tra cứu sẵn
-                toàn bộ mã SKU, tên sản phẩm, màu/size và tồn kho hiện tại.
-              </p>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={handleDownloadTemplate}
+                disabled={downloadingTemplate}
+                className="h-8 text-xs bg-background shrink-0"
+              >
+                <Download className="mr-1.5 h-3.5 w-3.5" />
+                {downloadingTemplate ? "Đang tải..." : "Tải file mẫu"}
+              </Button>
             </div>
 
             {/* Step 2: Supplier & Note */}
@@ -1211,8 +1206,8 @@ export function StockImportManager() {
                 className="h-9 text-xs cursor-pointer"
               />
               {excelFile && (
-                <p className="text-[11px] text-emerald-600 font-medium">
-                  Đã chọn: {excelFile.name} (
+                <p className="text-[11px] text-muted-foreground">
+                  Đã chọn tệp: <span className="font-medium text-foreground">{excelFile.name}</span> (
                   {(excelFile.size / 1024).toFixed(1)} KB)
                 </p>
               )}
