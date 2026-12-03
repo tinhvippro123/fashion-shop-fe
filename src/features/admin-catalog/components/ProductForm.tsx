@@ -1223,7 +1223,7 @@ export function ProductForm({ productId, mode = "create" }: ProductFormProps) {
                       </FormLabel>
                       <FormControl>
                         <Input
-                          maxLength={100}
+                          maxLength={80}
                           placeholder="VD: Đầm A xếp ly Rose Cobalt..."
                           {...field}
                         />
@@ -1417,7 +1417,7 @@ export function ProductForm({ productId, mode = "create" }: ProductFormProps) {
                       <FormLabel>Mã thiết kế / SKU hiển thị (kiểu IVY moda)</FormLabel>
                       <FormControl>
                         <Input
-                          maxLength={25}
+                          maxLength={20}
                           placeholder={`VD: 41M8939 (bỏ trống sẽ tự lấy ${autoSkuFallback})`}
                           className="font-mono"
                           name={field.name}
@@ -1687,7 +1687,7 @@ export function ProductForm({ productId, mode = "create" }: ProductFormProps) {
                                 Giá trị (bấm nhanh gợi ý bên dưới hoặc tự gõ rồi nhấn Enter)
                               </Label>
                               <Input
-                                maxLength={isSizeAttribute(currentName) ? 15 : 30}
+                                maxLength={isSizeAttribute(currentName) ? 10 : 30}
                                 placeholder={
                                   isColor
                                     ? "VD: Nâu socola, Xanh tím than, Đỏ... rồi nhấn Enter"
@@ -1845,7 +1845,7 @@ export function ProductForm({ productId, mode = "create" }: ProductFormProps) {
 
                     <div className="flex gap-1.5">
                       <Input
-                        maxLength={500}
+                        maxLength={255}
                         placeholder="Hoặc dán liên kết ảnh (https://...) rồi nhấn Enter"
                         className="h-9 text-xs"
                         value={generalUrlInput}
@@ -1983,7 +1983,7 @@ export function ProductForm({ productId, mode = "create" }: ProductFormProps) {
 
                             <div className="flex gap-1.5">
                               <Input
-                                maxLength={500}
+                                maxLength={255}
                                 placeholder={`Hoặc dán URL ảnh màu ${colorName} rồi nhấn Enter...`}
                                 className="h-9 text-xs"
                                 value={colorUrlInputs[colorName] || ""}
@@ -2472,7 +2472,7 @@ export function ProductForm({ productId, mode = "create" }: ProductFormProps) {
                       <FormLabel>Nhãn hiệu</FormLabel>
                       <FormControl>
                         <Input
-                          maxLength={50}
+                          maxLength={30}
                           placeholder="LUXE"
                           {...field}
                           value={field.value || ""}
@@ -2491,7 +2491,7 @@ export function ProductForm({ productId, mode = "create" }: ProductFormProps) {
                       <FormLabel>Chất liệu vải (Tab Chi tiết)</FormLabel>
                       <FormControl>
                         <Input
-                          maxLength={150}
+                          maxLength={100}
                           placeholder="VD: Vải Tuytsi, Lụa tơ tằm, Cotton..."
                           {...field}
                           value={field.value || ""}

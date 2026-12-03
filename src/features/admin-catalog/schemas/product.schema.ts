@@ -17,7 +17,7 @@ export const ProductVariantSchema = z.object({
     .string()
     .trim()
     .min(1, "SKU không được trống")
-    .max(40, "SKU không vượt quá 40 ký tự")
+    .max(35, "SKU không vượt quá 35 ký tự")
     .regex(
       SKU_REGEX,
       "SKU chỉ chứa chữ không dấu, số, dấu gạch ngang hoặc gạch dưới"
@@ -48,7 +48,7 @@ export const ProductSchema = z
       .string()
       .trim()
       .min(3, "Tên sản phẩm phải có ít nhất 3 ký tự")
-      .max(100, "Tên sản phẩm không vượt quá 100 ký tự"),
+      .max(80, "Tên sản phẩm không vượt quá 80 ký tự"),
     description: z.string().max(5000, "Mô tả không vượt quá 5000 ký tự").optional(),
     price: z
       .number()
@@ -66,7 +66,7 @@ export const ProductSchema = z
     sku: z
       .string()
       .trim()
-      .max(25, "Mã SKU gốc không vượt quá 25 ký tự")
+      .max(20, "Mã SKU gốc không vượt quá 20 ký tự")
       .refine((v) => !v || SKU_REGEX.test(v), {
         message: "Mã SKU chỉ chứa chữ không dấu, số, dấu gạch ngang hoặc gạch dưới",
       })
@@ -77,8 +77,8 @@ export const ProductSchema = z
       .min(0, "Số lượng không được âm")
       .max(10000, "Số lượng tối đa 10.000"),
     category: z.string().min(1, "Vui lòng chọn danh mục"),
-    brand: z.string().max(50, "Nhãn hiệu tối đa 50 ký tự").optional(),
-    material: z.string().max(150, "Chất liệu tối đa 150 ký tự").optional(),
+    brand: z.string().max(30, "Nhãn hiệu tối đa 30 ký tự").optional(),
+    material: z.string().max(100, "Chất liệu tối đa 100 ký tự").optional(),
     careInstructions: z
       .string({ message: "Vui lòng nhập hướng dẫn bảo quản sản phẩm" })
       .max(5000, "Hướng dẫn bảo quản tối đa 5000 ký tự")

@@ -468,7 +468,7 @@ function AddressModal({
                 autoComplete="off"
                 spellCheck={false}
                 minLength={3}
-                maxLength={150}
+                maxLength={120}
                 className="w-full border-b border-[#e1e1e1] pb-[10px] pt-[10px] text-[#222] focus:border-[#222] outline-none transition-colors placeholder-[#6c6d70]"
                 placeholder="Địa chỉ cụ thể (Số nhà, tên đường...) *"
                 required

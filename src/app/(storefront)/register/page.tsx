@@ -373,7 +373,7 @@ export default function RegisterPage() {
                 </label>
                 <textarea
                   minLength={3}
-                  maxLength={150}
+                  maxLength={120}
                   value={street}
                   onChange={(e) => setStreet(e.target.value)}
                   className="w-full h-[100px] p-[15px] border border-[#e1e1e1] rounded-[8px] text-[14px] text-[#222] outline-none focus:border-[#222] placeholder-[#a3a3a3] resize-none"

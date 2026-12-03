@@ -773,7 +773,7 @@ export default function CheckoutPage() {
                           autoComplete="off"
                           spellCheck={false}
                           minLength={3}
-                          maxLength={150}
+                          maxLength={120}
                           value={street}
                           onChange={(e) => setStreet(e.target.value)}
                           className="w-full border border-[#ddd] rounded-tl-[4px] rounded-br-[4px] px-[15px] py-[10px] h-[45px] text-[14px] outline-none focus:border-[#222] transition-colors"
@@ -1335,7 +1335,7 @@ export default function CheckoutPage() {
                   autoComplete="off"
                   spellCheck={false}
                   minLength={3}
-                  maxLength={150}
+                  maxLength={120}
                   value={modalStreet}
                   onChange={(e) => setModalStreet(e.target.value)}
                   placeholder="Địa chỉ cụ thể (Số nhà, tên đường...) *"

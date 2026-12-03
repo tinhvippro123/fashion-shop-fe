@@ -195,7 +195,7 @@ export function CategoryFormModal({
                   </FormLabel>
                   <FormControl>
                     <Input
-                      maxLength={60}
+                      maxLength={50}
                       placeholder="VD: Áo khoác mùa đông"
                       {...field}
                       onChange={(e) => {
@@ -221,7 +221,7 @@ export function CategoryFormModal({
                   </FormLabel>
                   <FormControl>
                     <Input
-                      maxLength={80}
+                      maxLength={60}
                       placeholder="VD: ao-khoac-mua-dong"
                       {...field}
                     />

@@ -528,7 +528,7 @@ export function BannerManagement() {
                 <Label htmlFor="banner-title">Tiêu đề Banner *</Label>
                 <Input
                   id="banner-title"
-                  maxLength={100}
+                  maxLength={60}
                   placeholder="Ví dụ: BỘ SƯU TẬP THỜI TRANG NỮ"
                   value={formData.title}
                   onChange={(e) =>
@@ -557,7 +557,7 @@ export function BannerManagement() {
               <div className="flex flex-col gap-2">
                 <div className="flex items-center gap-2">
                   <Input
-                    maxLength={500}
+                    maxLength={255}
                     placeholder="Nhập đường dẫn ảnh hoặc tải file bên phải..."
                     value={formData.imageUrl}
                     onChange={(e) =>
@@ -605,7 +605,7 @@ export function BannerManagement() {
                 <Label htmlFor="banner-target">Liên kết khi click (Target URL)</Label>
                 <Input
                   id="banner-target"
-                  maxLength={300}
+                  maxLength={150}
                   placeholder="Ví dụ: /danh-muc/nu hoặc /danh-muc/sale"
                   value={formData.targetUrl || ""}
                   onChange={(e) =>

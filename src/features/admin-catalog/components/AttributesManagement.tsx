@@ -587,7 +587,7 @@ export function AttributesManagement() {
               <Label htmlFor="size-name">Tên kích thước *</Label>
               <Input
                 id="size-name"
-                maxLength={15}
+                maxLength={10}
                 placeholder="VD: XXL, 3XL, 28, 29..."
                 value={sizeName}
                 onChange={(e) => setSizeName(e.target.value)}
